@@ -1,0 +1,11 @@
+# local test / browser / tooling artifacts
+test/_logs/
+test/.edge-profile-*/
+test/last-result.json
+test/_*.log
+screenshots/*.png
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
