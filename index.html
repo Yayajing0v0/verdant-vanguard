@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>绿荫守卫战 · 植物王国塔防</title>
+  <meta name="description" content="绿荫守卫战：一款可离线游玩的单机塔防游戏。四条不规则古道、十七座植物高塔、四种植物与八条进化路线，和豌豆游侠阿豆一起守住生命古树，击退十波僵潮与僵王机甲。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b6b3d'/%3E%3Cpath d='M32 54c-14-5-20-16-20-27 13 1 20 9 20 18 0-9 7-17 20-18 0 11-6 22-20 27Z' fill='%23b8df78' stroke='%2324170e' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="app">
+      <canvas id="stage" width="1280" height="720" aria-label="绿荫守卫战游戏画面">
+        你的浏览器需要支持 Canvas 才能游玩《绿荫守卫战》。
+      </canvas>
+
+      <!-- ============================== 主菜单 ============================== -->
+      <section id="menu-layer" class="layer" aria-label="主菜单">
+        <div class="menu-shade" aria-hidden="true"></div>
+        <div class="menu-panel">
+          <div class="menu-kicker"><span class="kicker-line"></span>单机塔防 · 植物王国篇</div>
+          <h1 class="game-logo" aria-label="绿荫守卫战">
+            <span class="logo-top">绿荫</span><span class="logo-bottom">守卫战</span>
+          </h1>
+          <div class="logo-en">VERDANT&nbsp;&nbsp;VANGUARD</div>
+          <p class="menu-tagline">当僵潮漫过古道，<br><em>每一片叶子都是城墙。</em></p>
+          <div class="menu-pills" aria-hidden="true">
+            <span>4 种植物</span><span>8 条进化路线</span><span>10 波 + 首领</span>
+          </div>
+
+          <div class="menu-difficulty">
+            <div class="menu-label-row">
+              <span class="menu-label">选择难度</span>
+              <span id="menu-record" class="menu-record"></span>
+            </div>
+            <div id="difficulty-group" class="difficulty-group" role="group" aria-label="选择难度"></div>
+            <div id="difficulty-desc" class="difficulty-desc"></div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-start" class="btn btn-gold btn-hero">
+              <span>开始守卫</span><i aria-hidden="true">›</i>
+            </button>
+            <button id="btn-continue" class="btn btn-continue hidden">
+              <span class="continue-main">继续上次征程</span>
+              <small id="continue-sub"></small>
+            </button>
+          </div>
+
+          <div class="menu-links">
+            <button id="btn-help" class="text-btn">玩法说明</button>
+            <span class="dot">·</span>
+            <a id="link-codex" class="text-btn" href="图鉴.html" target="_blank" rel="noopener">植物图鉴</a>
+            <span class="dot">·</span>
+            <button id="btn-menu-sound" class="text-btn">音效：开</button>
+          </div>
+          <div class="menu-foot"><span class="version-dot"></span>v1.3 · 无需联网 · 自动保存进度</div>
+        </div>
+        <div class="menu-corner-note">原创手绘风 · 离线可玩</div>
+      </section>
+
+      <!-- ============================== 游戏 HUD ============================== -->
+      <section id="hud-layer" class="layer hidden" aria-label="游戏界面">
+        <header id="topbar">
+          <div class="hud-side hud-left">
+            <div class="crest" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <path d="M24 4.5 39.5 10v12.2c0 10-6.3 17.2-15.5 21.3C14.8 39.4 8.5 32.2 8.5 22.2V10L24 4.5Z" fill="#5e8b4b" stroke="#25190f" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M24 8.5 35.8 12.7v9.7c0 7.9-4.8 13.7-11.8 17.2-7-3.5-11.8-9.3-11.8-17.2v-9.7L24 8.5Z" fill="#3a6238" stroke="#c6a65c" stroke-width="1.6"/>
+                <path d="M24 33.5c-7.2-2.4-10.2-7.5-10.2-12.8 6.6.5 10.2 4.4 10.2 9.4 0-4.5 3.6-8.7 10.5-9.3 0 5.4-3 10.4-10.5 12.7Z" fill="#a9d36b" stroke="#20341b" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M24 22v12" fill="none" stroke="#2b4a25" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="stat-plate stat-lives" id="lives-plate" title="生命值：僵尸走到生命古树会扣除生命，归零则防线失守">
+              <span class="stat-icon">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S4 20.4 4 11.7C4 7.6 7.1 5 10.8 5c2.1 0 4 1 5.2 2.7C17.2 6 19.1 5 21.2 5 24.9 5 28 7.6 28 11.7 28 20.4 16 28 16 28Z" fill="#ef6856" stroke="#2a1b12" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.2 10.2c1.7-.9 3.4-.3 4.2 1" fill="none" stroke="#ffd8bb" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="stat-copy"><small>生命</small><strong id="hud-lives">20</strong></span>
+            </div>
+            <div class="stat-plate stat-gold" id="gold-plate" title="金币：种植与升级植物；击杀僵尸、完成波次和向日葵都会带来金币">
+              <span class="stat-icon">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5" fill="#ffd45c" stroke="#3b2917" stroke-width="2.4"/><circle cx="16" cy="16" r="7.7" fill="none" stroke="#c98e2d" stroke-width="1.8"/><path d="m16 9.4 1.9 4.6 5 .4-3.8 3.2 1.2 4.8-4.3-2.7-4.3 2.7 1.2-4.8-3.8-3.2 5-.4L16 9.4Z" fill="#fff1a8" stroke="#a56d22" stroke-width="1.1" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="stat-copy"><small>金币</small><strong id="hud-gold">280</strong></span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="wave-title-row">
+              <strong id="hud-wave">第 1 / 10 波</strong><i></i><span id="hud-wave-name">试探脚步</span>
+            </div>
+            <div class="wave-track"><div id="hud-wave-fill"></div></div>
+            <div class="wave-sub" id="hud-wave-sub">准备阶段</div>
+          </div>
+
+          <div class="hud-side hud-right">
+            <button id="btn-speed" class="hud-btn btn-speed" title="游戏速度（F）" aria-label="切换游戏速度">
+              <span id="speed-label">1×</span>
+            </button>
+            <button id="btn-sound" class="hud-btn btn-sound" title="音效开关（M）" aria-label="切换音效">
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M7 16h6l8-6v20l-8-6H7v-8Z" fill="#f4e4bc" stroke="#2b1c11" stroke-width="2.4" stroke-linejoin="round"/>
+                <path class="sound-waves" d="M25 14c2.2 3.2 2.2 8.8 0 12M29.5 10.5c4.2 5.3 4.2 13.7 0 19" fill="none" stroke="#ffd77a" stroke-width="2.5" stroke-linecap="round"/>
+                <path class="sound-slash" d="M25 14l11 12M36 14 25 26" fill="none" stroke="#f08a6b" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button id="btn-pause" class="hud-btn" title="暂停（P / Esc）" aria-label="暂停">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="8" width="6.5" height="24" rx="2.5" fill="#f4e4bc" stroke="#2b1c11" stroke-width="2.2"/><rect x="22.5" y="8" width="6.5" height="24" rx="2.5" fill="#f4e4bc" stroke="#2b1c11" stroke-width="2.2"/></svg>
+            </button>
+            <button id="btn-menu" class="hud-btn" title="返回营地（会保存当前进度）" aria-label="返回营地">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20 20 7l15 13M9 18.5V33h8V24h6v9h8V18.5" fill="#f4e4bc" stroke="#2b1c11" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 18c-3.7 0-5.6 2.4-5.6 5.1 3.7 0 5.6-2.1 5.6-5.1Zm0 0c3.7 0 5.6 2.4 5.6 5.1-3.7 0-5.6-2.1-5.6-5.1Z" fill="#6f9f50" stroke="#2b1c11" stroke-width="1.3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="boss-bar" class="boss-bar hidden" aria-live="polite">
+          <div class="boss-label">
+            <span>最终首领</span><strong>僵王机甲</strong><small id="boss-hp-text"></small>
+          </div>
+          <div class="boss-track"><div id="boss-fill"></div></div>
+        </div>
+
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+
+        <div id="coach" class="coach hidden">
+          <span class="coach-spark" aria-hidden="true">✦</span>
+          <span id="coach-text"></span>
+          <button id="coach-close" class="coach-close" aria-label="关闭提示">×</button>
+        </div>
+
+        <div id="wave-banner" class="wave-banner" aria-hidden="true"></div>
+        <div id="hover-tip" class="hover-tip hidden"></div>
+        <div id="popover" class="popover hidden" role="dialog" aria-label="植物操作"></div>
+
+        <footer id="bottombar">
+          <div class="hero-plate" id="hero-plate" title="豌豆游侠 · 阿豆：点击任意空地即可移动阿豆">
+            <div class="portrait-ring"><canvas id="hero-portrait" data-icon="hero" data-size="72" width="72" height="72"></canvas></div>
+            <div class="hero-copy">
+              <div class="hero-name">豌豆游侠 <b>阿豆</b></div>
+              <div class="mini-track"><div id="hero-hp-fill"></div></div>
+              <div id="hero-status" class="hero-status">420 / 420</div>
+            </div>
+          </div>
+
+          <div class="ability-group">
+            <button id="btn-vine" class="ability-btn" data-ability="vine" title="藤蔓缠绕（Q）：范围定身并造成持续伤害">
+              <canvas class="ability-art" data-icon="ability:vine" data-size="72" width="72" height="72"></canvas>
+              <span class="ability-copy"><b>藤蔓缠绕</b><small>范围定身 · 持续伤害</small></span>
+              <kbd>Q</kbd>
+              <span class="ability-shade"><span id="vine-cd-text"></span></span>
+            </button>
+            <button id="btn-cherry" class="ability-btn" data-ability="cherry" title="樱桃轰炸（E）：短暂延迟后造成大范围爆炸">
+              <canvas class="ability-art" data-icon="ability:cherry" data-size="72" width="72" height="72"></canvas>
+              <span class="ability-copy"><b>樱桃轰炸</b><small>延迟爆发 · 范围伤害</small></span>
+              <kbd>E</kbd>
+              <span class="ability-shade"><span id="cherry-cd-text"></span></span>
+            </button>
+          </div>
+
+          <button id="btn-wave" class="wave-btn" title="准备阶段可立即开波；波次中僵尸全部出场后，可提前叫下一波并获得金币奖励">
+            <span id="wave-btn-kicker" class="wave-btn-kicker">准备阶段</span>
+            <strong id="wave-btn-main">开始第 1 波</strong>
+            <span id="wave-btn-sub" class="wave-btn-sub">自动开始 00:28</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- ============================== 弹窗 ============================== -->
+      <div id="modal-layer" class="layer hidden" aria-hidden="true">
+        <div id="modal-backdrop" class="modal-backdrop"></div>
+        <div id="modal-card" class="modal-card" role="dialog" aria-modal="true" tabindex="-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/sprites-plants.js"></script>
+  <script src="js/sprites-nuts.js"></script>
+  <script src="js/sprites-towers.js"></script>
+  <script src="js/sprites-enemies.js"></script>
+  <script src="js/sprites-fx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

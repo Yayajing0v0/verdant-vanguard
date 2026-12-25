@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Art gallery (test only)</title>
+<style>html,body{margin:0;background:#243526}canvas{display:block}</style></head>
+<body>
+<canvas id="g" width="1280" height="1200"></canvas>
+<script src="../js/data.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/sprites-plants.js"></script>
+<script src="../js/sprites-nuts.js"></script>
+<script src="../js/sprites-towers.js"></script>
+<script src="../js/sprites-enemies.js"></script>
+<script src="../js/sprites-fx.js"></script>
+<script>
+(function () {
+  const A = window.VGArt, D = window.VGData;
+  const c = document.getElementById('g'), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 1200);
+  g.addColorStop(0, '#7fa35a'); g.addColorStop(1, '#5a8447');
+  x.fillStyle = g; x.fillRect(0, 0, 1280, 1200);
+  x.font = '700 17px "Microsoft YaHei", sans-serif';
+  x.fillStyle = '#203019';
+  x.fillText('TOWER FORMS  (row: type / col: base, branch A L2, branch A L3, branch B L2, branch B L3)', 24, 30);
+  const types = ['pea', 'snow', 'sun', 'nut'];
+  const cols = [null, ['A', 2], ['A', 3], ['B', 2], ['B', 3]];
+  types.forEach(function (type, r) {
+    const def = D.TOWERS[type];
+    const y = 150 + r * 190;
+    const colsInfo = [[null, 1], [def.branches[0].id, 2], [def.branches[0].id, 3], [def.branches[1].id, 2], [def.branches[1].id, 3]];
+    colsInfo.forEach(function (ci, col) {
+      const cx = 120 + col * 230;
+      // cell frame
+      x.fillStyle = 'rgba(255,248,220,.11)'; x.strokeStyle = 'rgba(36,45,24,.25)';
+      x.beginPath(); x.roundRect(cx - 102, y - 140, 204, 172, 16); x.fill(); x.stroke();
+      // ground shadow disc
+      x.beginPath(); x.ellipse(cx, y + 12, 58, 17, 0, 0, Math.PI * 2); x.fillStyle = 'rgba(27,42,23,.25)'; x.fill();
+      A.drawTower(x, type, ci[0], ci[1], cx, y + 10, 0.5 + col * 0.3, -1, { scale: 1.1 });
+      x.fillStyle = '#1d2c16'; x.font = '600 12px "Microsoft YaHei", sans-serif';
+      const label = (ci[0] || 'base') + ' L' + ci[1];
+      x.fillText(label, cx - 32, y + 36);
+    });
+  });
+  // hero, guard, icons
+  x.font = '700 17px "Microsoft YaHei", sans-serif'; x.fillStyle = '#203019';
+  x.fillText('HERO  /  GUARDS  /  ABILITY ICONS  /  UI ICONS', 24, 828);
+  A.drawHero(x, 130, 960, { t: 0.5, dir: 1, scale: 1.35 });
+  A.drawHero(x, 285, 960, { t: 0.5, dir: -1, scale: 1.35, moving: true, attacking: true });
+  A.drawGuard(x, 'nut', null, 1, 410, 960, 0.5, -1, {});
+  A.drawGuard(x, 'nut', 'iron', 3, 490, 960, 0.5, -1, {});
+  A.drawGuard(x, 'nut', 'spiky', 3, 570, 960, 0.5, -1, { attackT: 0.5 });
+  function ic(spec, cx, cy, sz) {
+    const t = document.createElement('canvas'); t.width = sz * 2; t.height = sz * 2;
+    if (spec === 'hero') A.paintHeroPortrait(t, sz);
+    else if (spec.startsWith('ability:')) A.paintAbilityIcon(t, spec.slice(8), sz);
+    else if (spec.startsWith('tower:')) { const p = spec.split(':'); A.paintTowerIcon(t, p[1], p[2] === 'base' ? null : p[2], +p[3], sz); }
+    else A.paintEnemyIcon(t, spec.slice(6), sz);
+    x.drawImage(t, cx - sz / 2, cy - sz / 2);
+  }
+  const icons = ['hero', 'ability:vine', 'ability:cherry', 'tower:pea:base:1', 'tower:snow:melon:3', 'tower:sun:solar:3', 'tower:nut:spiky:3', 'tower:pea:fire:3'];
+  icons.forEach(function (spec, i) { ic(spec, 700 + i * 67, 900, 60); x.fillStyle = '#1d2c16'; x.font = '600 10px "Microsoft YaHei"'; x.fillText(spec.slice(-16), 665 + i * 67, 940); });
+  // enemies row
+  x.font = '700 17px "Microsoft YaHei", sans-serif'; x.fillStyle = '#203019';
+  x.fillText('ENEMY FORMS  —  basic / cone / runner / bucket / balloon / allstar / imp / boss', 24, 1000);
+  const enemies = ['basic', 'cone', 'runner', 'bucket', 'balloon', 'allstar', 'imp', 'boss'];
+  let ex = 115;
+  enemies.forEach(function (type) {
+    const cfg = D.ENEMIES[type];
+    const cellW = type === 'boss' ? 195 : 138;
+    const cx = ex + cellW / 2;
+    x.beginPath(); x.roundRect(ex + 4, 1010, cellW - 8, 172, 14); x.fillStyle = 'rgba(255,248,220,.10)'; x.fill();
+    A.drawEnemy(x, type, cx, 1164, 0.6, { air: !!cfg.air, walk: 0.6 });
+    x.fillStyle = '#1d2c16'; x.font = '600 12px "Microsoft YaHei"'; x.fillText(type + ' top' + cfg.top, ex + 13, 1028);
+    ex += cellW;
+  });
+  window.__galleryReady = true;
+})();
+</script>
+</body></html>
