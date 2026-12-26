@@ -622,11 +622,11 @@
       desc: '史莱姆僵尸分裂出的小块。生命只有一半，但攻击更痛、跑得更快；死亡时自爆，在 52 px 内对守卫与阿豆造成 20 点真实伤害（无视护甲）。'
     },
     dancer: {
-      id: 'dancer', name: '舞王僵尸', hp: 6000, speed: 22, armor: 6, gold: 120,
+      id: 'dancer', name: '舞王僵尸', hp: 6000, speed: 16, armor: 5, gold: 120,
       leak: 30, melee: { damage: 38, interval: 0.9 }, top: 132, scale: 1, boss: true,
-      danceInterval: 6, dancePause: 1.0,
-      danceSummons: [{ type: 'allstar', count: 3 }, { type: 'slime', count: 3 }],
-      desc: '踩着迪斯科节拍的僵王，6000 生命、6 护甲。每走 6 秒就停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。'
+      danceInterval: 8, dancePause: 1.0,
+      danceSummons: [{ type: 'slime', count: 3 }],
+      desc: '踩着迪斯科节拍的僵王，6000 生命、5 护甲、移速 16。每走 8 秒就停下 1 秒，召来 3 只史莱姆僵尸。'
     }
   };
 

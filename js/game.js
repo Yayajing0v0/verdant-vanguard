@@ -719,7 +719,7 @@
     ,
     slime: '新僵尸：史莱姆僵尸 — 倒下后会分裂成两只更快、更痛的小史莱姆！',
     slimelet: '小史莱姆僵尸出现了 — 死亡时会自爆，对附近守卫与阿豆造成 20 点真实伤害！',
-    dancer: '舞王僵尸登场 — 每走 6 秒会停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。'
+    dancer: '舞王僵尸登场 — 每走 8 秒会停下 1 秒，召来 3 只史莱姆僵尸。'
   };
 
   function addEffect(run, type, x, y, fields) {
@@ -843,7 +843,7 @@
     if (cfg.boss) {
       run.bossId = id;
       AU.play('bossRoar');
-      if (type === 'dancer') showToast('舞王僵尸登场！每走 6 秒会停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。', 'warn', 3200);
+      if (type === 'dancer') showToast('舞王僵尸登场！每走 8 秒会停下 1 秒，召来 3 只史莱姆僵尸。', 'warn', 3200);
       else showToast('僵王机甲降临！小心它的震荡波与召唤。', 'warn', 3200);
     } else if (!run.seenTypes[type]) {
       if (!o.silent && ENEMY_INTROS[type]) showToast(ENEMY_INTROS[type], 'info', 3200);
@@ -1610,7 +1610,7 @@
       boss.danceT = Math.max(0, boss.danceT - dt);
       return;
     }
-    // "每走 6 秒"：被拦截、被藤蔓缠住或被眩晕时不计入舞步计时。
+    // "每走 8 秒"：被拦截、被藤蔓缠住或被眩晕时不计入舞步计时。
     if (boss.rootT > 0 || boss.blocker || boss.stunT > 0) return;
     if (boss.danceCd == null) boss.danceCd = cfg.danceInterval || 8;
     boss.danceCd -= dt;
@@ -2315,7 +2315,7 @@
       '<div class="help-key-row"><span class="key-cap">气球</span><span>打到一半生命后气球会破裂并落地，之后可被卫兵、阿豆或藤蔓拦截。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">僵王</span><span>会召唤小鬼，并周期性释放震荡波震晕附近的阿豆与卫兵。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">史莱姆</span><span>200 生命；倒下后分裂成两只小史莱姆。小史莱姆生命 100、攻击翻倍、速度 80，漏过扣 1 生命、击杀给 8 金币；死亡时自爆，对 52 px 内的守卫与阿豆造成 20 点真实伤害。</span></div>' +
-      '<div class="help-key-row"><span class="key-cap">舞王</span><span>金穗农庄最终首领，6000 生命、6 护甲。每走 6 秒会停下 1 秒，固定召唤 3 只橄榄球僵尸和 3 只史莱姆僵尸。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">舞王</span><span>金穗农庄最终首领，6000 生命、5 护甲、移速 16 px/秒。每走 8 秒会停下 1 秒，召唤 3 只史莱姆僵尸。</span></div>' +
       '</div>' +
       '<div class="help-section-title">操作</div>' +
       '<div class="help-keys">' +

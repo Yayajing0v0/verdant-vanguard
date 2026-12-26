@@ -264,8 +264,8 @@
     const t = DATA.totals;
     $('economy-card').innerHTML = '<strong>' + esc(t.availableWithoutSunflowerNormal) + ' 金币</strong>' +
       '<p>标准档全部击杀并拿满清波奖励：初始 ' + esc(t.startGoldNormal) + ' + 击杀 ' + esc(t.killGoldAll) + ' + 清波 ' + esc(t.bonusTotal) + '（不含向日葵产金）。</p>' +
-      '<p>晨露小径：' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼。金穗农庄会额外出现史莱姆分裂出的两只小史莱姆；舞王每走 6 秒停下 1 秒，固定召唤 3 只橄榄球僵尸和 3 只史莱姆僵尸，这些史莱姆还会继续分裂。</p>' +
-      (DATA.levels && DATA.levels[1] ? '<p><b>金穗农庄经济：</b>标准档全部击杀并拿满清波奖励（按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆及其分裂小史莱姆估算）约 <b>' + esc(DATA.levels[1].totals.availableWithoutSunflowerNormal) + ' 金币</b>，初始 ' + esc(DATA.levels[1].totals.startGoldNormal) + ' + 击杀 ' + esc(DATA.levels[1].totals.killGoldAll) + ' + 清波 ' + esc(DATA.levels[1].totals.bonusTotal) + '；实际击杀金币会随击杀舞王的时机浮动。两座场景塔开局自带，不占初始金币。</p>' : '') +
+      '<p>晨露小径：' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼。金穗农庄会额外出现史莱姆分裂出的两只小史莱姆；舞王每走 8 秒停下 1 秒，召唤 3 只史莱姆僵尸，这些史莱姆还会继续分裂。</p>' +
+      (DATA.levels && DATA.levels[1] ? '<p><b>金穗农庄经济：</b>标准档全部击杀并拿满清波奖励（按舞王沿最长路线最多约 10 轮、每轮 3 只史莱姆及其分裂小史莱姆估算）约 <b>' + esc(DATA.levels[1].totals.availableWithoutSunflowerNormal) + ' 金币</b>，初始 ' + esc(DATA.levels[1].totals.startGoldNormal) + ' + 击杀 ' + esc(DATA.levels[1].totals.killGoldAll) + ' + 清波 ' + esc(DATA.levels[1].totals.bonusTotal) + '；实际击杀金币会随击杀舞王的时机浮动。两座场景塔开局自带，不占初始金币。</p>' : '') +
       '<p><b>提前叫波：</b>只有第一波开始前有 15 秒准备，之后没有单独准备阶段。当前波的僵尸全部出场后即可叫下一波，不必清完全场。最后一只出场后的 ' + esc(DATA.earlyCall.window) + ' 秒内，每提前 1 秒奖励 ' + esc(DATA.earlyCall.rate) + ' 金币（立即叫波最多 ' + esc(DATA.earlyCall.max) + '）；倒计时结束时仍未叫波，下一波会自动开始且不给奖励。即使当前波已清空，也沿用当前波剩余的奖励窗；未清完的僵尸会留在场上，与下一波叠加。</p>';
   }
 

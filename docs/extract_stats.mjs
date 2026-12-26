@@ -141,7 +141,7 @@ function computeLevel(id, card) {
       summoned = 12;
       summonGold = summoned * D.ENEMIES.imp.gold;
     } else if (farm && i === waves.length - 1) {
-      // 舞王每走 6 秒停下 1 秒；按最长路线走完约 60 秒估算，最多约 10 轮。
+      // 舞王移速 16 px/s、每走 8 秒停下 1 秒；最长路线约 82.6 秒，最多约 10 轮。
       const dancer = D.ENEMIES.dancer;
       const longest = Math.max.apply(null, D.ROUTE_IDS.map(r => D.PATHS[r].total));
       const cycles = Math.max(1, Math.floor((longest / dancer.speed) / (dancer.danceInterval || 6)));
@@ -183,7 +183,7 @@ function computeLevel(id, card) {
     startGoldNormal: D.DIFFICULTIES.normal.startGold,
     availableWithoutSunflowerNormal: D.DIFFICULTIES.normal.startGold + killGoldAll + bonusTotal,
     summonNote: farm
-      ? '按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆（并各分裂 2 只小史莱姆）估算；实际以击杀时机为准'
+      ? '按舞王沿最长路线最多约 10 轮、每轮 3 只史莱姆（各分裂 2 只小史莱姆）估算；实际以击杀时机为准'
       : '含僵王三阶段共 12 只小鬼'
   };
   return {

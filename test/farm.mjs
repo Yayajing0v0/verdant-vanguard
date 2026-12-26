@@ -57,10 +57,10 @@ try {
   assert.deepEqual(data.slimelet.deathBlast, { radius: 52, damage: 20, trueDamage: true });
   assert.deepEqual(data.hp, { basic:80, cone:150, runner:100, bucket:300, balloon:100, allstar:500, imp:60, boss:5200, slime:200, slimelet:100, dancer:6000 });
   assert.equal(data.cherry, 200);
-  assert.equal(data.dancer.hp, 6000); assert.equal(data.dancer.speed, 22); assert.equal(data.dancer.armor, 6); assert.equal(data.dancer.gold, 120); assert.equal(data.dancer.leak, 30);
+  assert.equal(data.dancer.hp, 6000); assert.equal(data.dancer.speed, 16); assert.equal(data.dancer.armor, 5); assert.equal(data.dancer.gold, 120); assert.equal(data.dancer.leak, 30);
   assert.deepEqual(data.dancer.melee, { damage: 38, interval: 0.9 });
-  assert.equal(data.dancer.danceInterval, 6); assert.equal(data.dancer.dancePause, 1);
-  assert.deepEqual(data.dancer.danceSummons, [{ type:'allstar', count:3 }, { type:'slime', count:3 }]);
+  assert.equal(data.dancer.danceInterval, 8); assert.equal(data.dancer.dancePause, 1);
+  assert.deepEqual(data.dancer.danceSummons, [{ type:'slime', count:3 }]);
   assert.deepEqual(data.sceneSlots, [{type:'bokchoy',x:1000,y:345,slot:12},{type:'cabbage',x:312,y:362,slot:13}]);
   assert.deepEqual([data.scene[0].guardMaxHp, data.scene[0].guardDamage, data.scene[0].guardInterval, data.scene[0].guardArmor, data.scene[0].range], [50,4,0.6,0,135]);
   assert.deepEqual([data.scene[1].guardMaxHp, data.scene[1].guardDamage, data.scene[1].guardInterval, data.scene[1].guardArmor, data.scene[1].comboChance], [80,6,0.5,2,0]);
@@ -238,14 +238,14 @@ try {
   assert.equal(blast.after.hero, 130, 'hero also takes 20 true damage within 52px');
   assert.equal(blast.after.guardDead, false); assert.equal(blast.after.heroDead, false);
 
-  // ---------- 6. Dancer boss: 6000 HP / 6 armor; every 6s of walking stops 1s to summon 3 allstars + 3 slimes ----------
+  // ---------- 6. Dancer boss: 6000 HP / 5 armor / speed16; every 8s of walking stops 1s to summon 3 slimes ----------
   const dancer = await ev(`(() => {
     const d=window.__VERDANT_DEBUG__, r=d.state.run, D=window.VGData;
     r.prepTimer=99999; r.enemies=[]; r.projectiles=[]; r.waveStates=[]; r.waveTotal=0; r.waveResolved=0; r.kills=0;
     r.towers.forEach(t=>{ t.cd=999; (t.guards||[]).forEach(g=>{g.dead=true; g.respawnT=99999;}); });
     const h=r.hero; h.dead=true; h.respawnT=99999; h.hp=0;
     const boss=d.spawn('dancer','A',0); const cfgHp=boss.maxHp; boss.hp=boss.maxHp=200000;
-    d.tick(6.1);
+    d.tick(8.1);
     const stop={d:+boss.d.toFixed(2), danceT:+boss.danceT.toFixed(2), danceCd:+boss.danceCd.toFixed(2), enemies:r.enemies.filter(e=>!e.dead).length, total:r.waveTotal, types:r.enemies.filter(e=>!e.dead && e.id!==boss.id).map(e=>e.type)};
     const d0=boss.d;
     d.tick(0.5);
@@ -255,15 +255,15 @@ try {
     return {stop, during, after, bossId:r.bossId === boss.id, armor:boss.armor, maxHp:cfgHp, summons:D.ENEMIES.dancer.danceSummons, cfg:{interval:D.ENEMIES.dancer.danceInterval,pause:D.ENEMIES.dancer.dancePause}};
   })()`);
   console.log('dancer', JSON.stringify(dancer));
-  assert.equal(dancer.cfg.interval, 6); assert.equal(dancer.cfg.pause, 1);
-  assert.equal(dancer.maxHp, 6000); assert.equal(dancer.armor, 6);
-  assert.deepEqual(dancer.summons, [{type:'allstar',count:3},{type:'slime',count:3}]);
+  assert.equal(dancer.cfg.interval, 8); assert.equal(dancer.cfg.pause, 1);
+  assert.equal(dancer.maxHp, 6000); assert.equal(dancer.armor, 5);
+  assert.deepEqual(dancer.summons, [{type:'slime',count:3}]);
   assert.equal(dancer.bossId, true);
-  assert.equal(dancer.stop.enemies, 7, 'boss + 3 allstars + 3 slimes');
-  assert.deepEqual(dancer.stop.types.slice().sort(), ['allstar','allstar','allstar','slime','slime','slime']);
+  assert.equal(dancer.stop.enemies, 4, 'boss + 3 slimes');
+  assert.deepEqual(dancer.stop.types.slice().sort(), ['slime','slime','slime']);
   assert.ok(dancer.stop.danceT > 0.5, 'boss should be in a 1s dance/summon stop');
-  assert.ok(dancer.stop.d > 115 && dancer.stop.d < 145, 'boss should have walked about 6 seconds before the stop');
-  assert.equal(dancer.stop.total, 6, 'six summoned minions must count toward the wave total');
+  assert.ok(dancer.stop.d > 115 && dancer.stop.d < 140, 'boss should have walked about 8 seconds at 16px/s before the stop');
+  assert.equal(dancer.stop.total, 3, 'three summoned slimes must count toward the wave total');
   assert.ok(Math.abs(dancer.during.delta) < 0.2, 'boss must not move while dancing');
   assert.ok(dancer.during.danceT > 0, 'dance stop should last about one second');
   assert.ok(dancer.after.delta > 3, 'boss should resume walking after the pause');

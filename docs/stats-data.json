@@ -1510,8 +1510,8 @@
       "id": "dancer",
       "name": "舞王僵尸",
       "hp": 6000,
-      "speed": 22,
-      "armor": 6,
+      "speed": 16,
+      "armor": 5,
       "gold": 120,
       "leak": 30,
       "meleeDamage": 38,
@@ -1520,21 +1520,17 @@
       "air": false,
       "popAt": 0,
       "boss": true,
-      "desc": "踩着迪斯科节拍的僵王，6000 生命、6 护甲。每走 6 秒就停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。",
+      "desc": "踩着迪斯科节拍的僵王，6000 生命、5 护甲、移速 16。每走 8 秒就停下 1 秒，召来 3 只史莱姆僵尸。",
       "splitInto": null,
       "splitCount": 0,
       "deathBlast": null,
       "danceSummons": [
         {
-          "type": "allstar",
-          "count": 3
-        },
-        {
           "type": "slime",
           "count": 3
         }
       ],
-      "danceInterval": 6,
+      "danceInterval": 8,
       "dancePause": 1
     }
   ],
@@ -2423,14 +2419,14 @@
           "name": "舞王压轴",
           "count": 46,
           "slimeChildren": 16,
-          "summoned": 60,
+          "summoned": 30,
           "summonChildren": 60,
-          "countTotal": 182,
+          "countTotal": 152,
           "bonus": 70,
           "killGold": 686,
-          "summonGold": 1320,
-          "killGoldAll": 2006,
-          "totalGoldAll": 2076,
+          "summonGold": 720,
+          "killGoldAll": 1406,
+          "totalGoldAll": 1476,
           "composition": [
             {
               "type": "basic",
@@ -2480,17 +2476,17 @@
         "levelName": "金穗农庄",
         "countInitial": 441,
         "slimeChildrenTotal": 212,
-        "summonedTotal": 60,
+        "summonedTotal": 30,
         "summonChildrenTotal": 60,
-        "countTotal": 773,
+        "countTotal": 743,
         "killGoldInitial": 4130,
-        "killGoldAll": 7146,
-        "summonGold": 1320,
+        "killGoldAll": 6546,
+        "summonGold": 720,
         "bonusTotal": 554,
-        "totalGoldAll": 7700,
+        "totalGoldAll": 7100,
         "startGoldNormal": 280,
-        "availableWithoutSunflowerNormal": 7980,
-        "summonNote": "按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆（并各分裂 2 只小史莱姆）估算；实际以击杀时机为准"
+        "availableWithoutSunflowerNormal": 7380,
+        "summonNote": "按舞王沿最长路线最多约 10 轮、每轮 3 只史莱姆（各分裂 2 只小史莱姆）估算；实际以击杀时机为准"
       }
     }
   ],
@@ -2879,16 +2875,16 @@
     "levelName": "金穗农庄",
     "countInitial": 441,
     "slimeChildrenTotal": 212,
-    "summonedTotal": 60,
+    "summonedTotal": 30,
     "summonChildrenTotal": 60,
-    "countTotal": 773,
+    "countTotal": 743,
     "killGoldInitial": 4130,
-    "killGoldAll": 7146,
-    "summonGold": 1320,
+    "killGoldAll": 6546,
+    "summonGold": 720,
     "bonusTotal": 554,
-    "totalGoldAll": 7700,
+    "totalGoldAll": 7100,
     "startGoldNormal": 280,
-    "availableWithoutSunflowerNormal": 7980,
-    "summonNote": "按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆（并各分裂 2 只小史莱姆）估算；实际以击杀时机为准"
+    "availableWithoutSunflowerNormal": 7380,
+    "summonNote": "按舞王沿最长路线最多约 10 轮、每轮 3 只史莱姆（各分裂 2 只小史莱姆）估算；实际以击杀时机为准"
   }
 }
