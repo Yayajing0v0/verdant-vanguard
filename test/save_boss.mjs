@@ -52,10 +52,10 @@ try {
   // open pause -> triggers save
   await ev(`document.getElementById('btn-pause').click()`); await sleep(160);
   assert.equal(await ev(`window.__VERDANT_DEBUG__.state.modal.kind`), 'pause');
-  const stored = await ev(`(() => { const w=JSON.parse(localStorage.getItem('verdant_save_v4')); return {v:w.v, phase:w.snapshot.phase, wave:w.snapshot.waveIndex, boss:w.snapshot.bossId, enemies:w.snapshot.enemies.length, towers:w.snapshot.towers.length}; })()`);
+  const stored = await ev(`(() => { const w=JSON.parse(localStorage.getItem('verdant_save_v5')); return {v:w.v, phase:w.snapshot.phase, wave:w.snapshot.waveIndex, boss:w.snapshot.bossId, enemies:w.snapshot.enemies.length, towers:w.snapshot.towers.length}; })()`);
   console.log('STORED', JSON.stringify(stored));
   assert.equal(stored.phase, 'wave'); assert.equal(stored.wave, 9); assert.ok(stored.boss != null); assert.ok(stored.enemies >= 1);
-  assert.equal(stored.v, 4);
+  assert.equal(stored.v, 5);
 
   await session.goto(pathToFileURL(path.resolve('index.html')).href); await sleep(450);
   assert.ok(await ev(`!document.getElementById('btn-continue').classList.contains('hidden')`));

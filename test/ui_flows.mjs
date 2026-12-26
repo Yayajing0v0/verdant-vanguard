@@ -99,7 +99,7 @@ try {
   await session.screenshot('screenshots/14-victory-modal.png');
   const rec = await ev(`window.__VERDANT_DEBUG__.state.records.normal`);
   assert.equal(rec.wins, 1); assert.ok(rec.bestStars >= 1);
-  assert.equal(await ev(`!!localStorage.getItem('verdant_save_v4')`), false);
+  assert.equal(await ev(`!!localStorage.getItem('verdant_save_v5')`), false);
 
   // again -> new run with zero elapsed
   await pressModal('again'); await sleep(250);

@@ -43,6 +43,9 @@
     return { id: id, name: name, anchors: anchors, pts: pts, total: total };
   }
 
+  let activeLevelId = 'forest';
+  function activeLevel() { return LEVELS[activeLevelId] || LEVELS.forest; }
+
   /*
    * 一张大地图上的四条不规则道路，分成三处路口汇合：
    *   A 北林古道 ─┐
@@ -102,7 +105,8 @@
   };
 
   function pointOnPath(route, dist) {
-    const path = PATHS[route] || PATHS.A;
+    const paths = activeLevel().paths;
+    const path = paths[route] || paths.A;
     const pts = path.pts;
     const d = Math.max(0, Math.min(path.total, dist));
     let lo = 0;
@@ -140,9 +144,10 @@
 
   function nearestOnPaths(x, y) {
     let best = null;
-    const ids = ROUTE_IDS;
+    const lvl = activeLevel();
+    const ids = lvl.routeIds;
     for (let k = 0; k < ids.length; k++) {
-      const path = PATHS[ids[k]];
+      const path = lvl.paths[ids[k]];
       for (let i = 0; i < path.pts.length; i++) {
         const p = path.pts[i];
         const dx = p.x - x;
@@ -172,9 +177,92 @@
   ];
 
   const MAP_META = {
+    id: 'forest', chapter: '第一关', art: 'forest',
     name: '晨露小径',
     subtitle: '四条古道，一座古树，撑过十波僵潮',
-    totalWaves: 10
+    totalWaves: 10, homeWord: '古树', bossName: '僵王机甲',
+    homes: [CORE], spawns: [], sceneTowers: [], field: null
+  };
+  for (let i = 0; i < ROUTE_IDS.length; i++) PATHS[ROUTE_IDS[i]].home = CORE;
+
+  /* ------------------------------------------------------------------ */
+  /*  Level 2: 金穗农庄 — two homes, two spawn gates, two scene towers   */
+  /* ------------------------------------------------------------------ */
+
+  const FARM_HOME_TOP = { x: 116, y: 225, name: '西坡农舍' };
+  const FARM_HOME_BOTTOM = { x: 116, y: 470, name: '南坡农舍' };
+  const FARM_SPAWN_TOP = { x: 1200, y: 180, name: '北口' };
+  const FARM_SPAWN_BOTTOM = { x: 1200, y: 520, name: '南口' };
+  const FARM_JUNCTION_E = { x: 900, y: 345 };
+  const FARM_JUNCTION_W = { x: 430, y: 362 };
+  const FARM_SCENE_BOKCHOY = { x: 312, y: 362, name: '菜问塔' };
+  const FARM_SCENE_CABBAGE = { x: 1000, y: 345, name: '卷心菜投手塔' };
+  const FARM_FIELD = { x: 660, y: 350, rx: 62, ry: 52 };
+
+  const FARM_ARM_TOP = [
+    [1200, 180], [1120, 205], [1070, 225], [1020, 250], [972, 278], [930, 310], [900, 345]
+  ];
+  const FARM_ARM_BOTTOM = [
+    [1200, 520], [1120, 495], [1070, 465], [1020, 440], [972, 412], [930, 380], [900, 345]
+  ];
+  const FARM_ARC_NORTH = [
+    [900, 345], [870, 300], [820, 255], [760, 215], [700, 188], [630, 187],
+    [560, 212], [500, 255], [455, 305], [430, 362]
+  ];
+  const FARM_ARC_SOUTH = [
+    [900, 345], [872, 390], [825, 430], [760, 470], [695, 491], [620, 495],
+    [550, 476], [493, 440], [450, 405], [430, 362]
+  ];
+  const FARM_TO_HOME_TOP = [
+    [430, 362], [392, 332], [350, 294], [300, 256], [245, 231], [180, 222], [116, 225]
+  ];
+  const FARM_TO_HOME_BOTTOM = [
+    [430, 362], [392, 392], [350, 432], [300, 466], [245, 480], [180, 478], [116, 470]
+  ];
+
+  function joinFarmParts(parts) {
+    let out = [];
+    for (let i = 0; i < parts.length; i++) out = out.concat(i === 0 ? parts[i] : parts[i].slice(1));
+    return out;
+  }
+
+  function farmPath(id, name, parts, home) {
+    const path = makePath(id, name, joinFarmParts(parts));
+    path.home = home;
+    return path;
+  }
+
+  const FARM_PATHS = {
+    A: farmPath('A', '麦浪北径', [FARM_ARM_TOP, FARM_ARC_NORTH, FARM_TO_HOME_TOP], FARM_HOME_TOP),
+    B: farmPath('B', '南瓜南径', [FARM_ARM_BOTTOM, FARM_ARC_SOUTH, FARM_TO_HOME_BOTTOM], FARM_HOME_BOTTOM),
+    C: farmPath('C', '谷仓斜径', [FARM_ARM_TOP, FARM_ARC_SOUTH, FARM_TO_HOME_BOTTOM], FARM_HOME_BOTTOM),
+    D: farmPath('D', '风车斜径', [FARM_ARM_BOTTOM, FARM_ARC_NORTH, FARM_TO_HOME_TOP], FARM_HOME_TOP)
+  };
+
+  const FARM_ROUTE_IDS = ['A', 'B', 'C', 'D'];
+
+  const FARM_SLOTS = [
+    { x: 830, y: 350 }, { x: 500, y: 360 }, { x: 910, y: 250 }, { x: 910, y: 440 },
+    { x: 410, y: 270 }, { x: 410, y: 460 }, { x: 740, y: 290 }, { x: 1100, y: 380 },
+    { x: 590, y: 300 }, { x: 210, y: 390 }, { x: 740, y: 410 }, { x: 590, y: 420 },
+    { x: 312, y: 362, scene: true, sceneType: 'bokchoy', name: '菜问塔' },
+    { x: 1000, y: 345, scene: true, sceneType: 'cabbage', name: '卷心菜投手塔' }
+  ];
+
+  const FARM_MAP_META = {
+    id: 'farm', chapter: '第二关', art: 'farm',
+    name: '金穗农庄',
+    subtitle: '守住田庄，在卷心菜与麦浪之间顶住无尽黏潮',
+    totalWaves: 12, homeWord: '农舍', bossName: '舞王僵尸',
+    homes: [FARM_HOME_TOP, FARM_HOME_BOTTOM],
+    spawns: [FARM_SPAWN_TOP, FARM_SPAWN_BOTTOM],
+    junctions: [FARM_JUNCTION_E, FARM_JUNCTION_W],
+    sceneTowers: [
+      { type: 'bokchoy', x: FARM_SCENE_BOKCHOY.x, y: FARM_SCENE_BOKCHOY.y },
+      { type: 'cabbage', x: FARM_SCENE_CABBAGE.x, y: FARM_SCENE_CABBAGE.y }
+    ],
+    field: FARM_FIELD,
+    heroStart: { x: 332, y: 566 }
   };
 
   /* ------------------------------------------------------------------ */
@@ -360,13 +448,13 @@
               name: '铁壁坚果', cost: 165,
               desc: '小队换上铁盔与塔盾。每名士兵都能独立近身拦截一只僵尸，生命和伤害同步提升。',
               gains: '单人生命 56.7 → 100 · 伤害 4 → 5.3 · 护甲 2',
-              stats: { range: 150, guardMaxHp: 100, guardDamage: 5.33, guardInterval: 0.95, guardRespawn: 10, guardBlock: 1, guardArmor: 2 }
+              stats: { range: 150, guardMaxHp: 100, guardDamage: 5.33, guardInterval: 0.95, guardRespawn: 8, guardBlock: 1, guardArmor: 2 }
             },
             {
               name: '高坚果巨像', cost: 278,
               desc: '三名重甲坚果卫兵并肩守路。厚重护甲与更高的单人伤害，让它们把三只僵尸分别拦在身前。',
               gains: '单人生命 100 → 186.7 · 护甲 2 → 4 · 伤害 5.3 → 8.7',
-              stats: { range: 165, guardMaxHp: 186.67, guardDamage: 8.67, guardInterval: 0.88, guardRespawn: 12, guardBlock: 1, guardArmor: 4 }
+              stats: { range: 165, guardMaxHp: 186.67, guardDamage: 8.67, guardInterval: 0.88, guardRespawn: 8, guardBlock: 1, guardArmor: 4 }
             }
           ]
         },
@@ -377,13 +465,71 @@
               name: '尖刺坚果', cost: 180,
               desc: '小队浑身长满硬刺，每名被攻击的士兵都会把一部分伤害反弹给面前的僵尸。',
               gains: '单人生命 56.7 → 76.7 · 反伤 60% · 攻击更快',
-              stats: { range: 140, guardMaxHp: 76.67, guardDamage: 4.67, guardInterval: 0.9, guardRespawn: 9, guardBlock: 1, guardThorns: 0.6, guardSlam: 0 }
+              stats: { range: 140, guardMaxHp: 76.67, guardDamage: 4.67, guardInterval: 0.9, guardRespawn: 8, guardBlock: 1, guardThorns: 0.6, guardSlam: 0 }
             },
             {
               name: '荆棘坚果王', cost: 285,
               desc: '荆棘王冠下涌动着大地之力：三名卫兵各自周期震地、完全反伤，并把附近僵尸拦在身前。',
               gains: '单人生命 76.7 → 133.3 · 完全反伤 · 单人震地 8.7',
-              stats: { range: 155, guardMaxHp: 133.33, guardDamage: 7.33, guardInterval: 0.8, guardRespawn: 12, guardBlock: 1, guardArmor: 0, guardThorns: 1.0, guardSlam: 8.67, guardSlamInterval: 2.8 }
+              stats: { range: 155, guardMaxHp: 133.33, guardDamage: 7.33, guardInterval: 0.8, guardRespawn: 8, guardBlock: 1, guardArmor: 0, guardThorns: 1.0, guardSlam: 8.67, guardSlamInterval: 2.8 }
+            }
+          ]
+        }
+      ]
+    },
+    bokchoy: {
+      id: 'bokchoy', name: '菜问塔', role: '场景塔 · 三人菜问小队', accent: '#3f7a4b', sceneTower: true,
+      tagline: '墨绿菜叶间冲出的三名菜问士兵，近身拦路、挥拳连击。',
+      base: {
+        name: '菜问塔', cost: 0, range: 135,
+        guardMaxHp: 50, guardDamage: 4, guardInterval: 0.6, guardRespawn: 8,
+        guardBlock: 1, guardArmor: 0, guardThorns: 0, guardSlam: 0, guardSlamInterval: 3,
+        comboChance: 0,
+        desc: '耕作在塔边的菜问小队。三名菜问士兵各自拦截、各自战斗，复活、返岗与自动回血机制和橡果小队相同；它属于场景塔，不能建造或铲除。'
+      },
+      branches: [
+        {
+          id: 'path', name: '菜问特训', tagline: '拳脚生风，连击成阵',
+          levels: [
+            {
+              name: '菜问塔 · 二阶', cost: 160,
+              desc: '菜问士兵换上更结实的叶甲，挥拳更快、更重，并获得了护甲。',
+              gains: '单人生命 50 → 80 · 伤害 4 → 6 · 间隔 0.6 → 0.5 秒 · 护甲 2',
+              stats: { range: 135, guardMaxHp: 80, guardDamage: 6, guardInterval: 0.5, guardRespawn: 8, guardBlock: 1, guardArmor: 2, comboChance: 0 }
+            },
+            {
+              name: '菜问塔 · 三阶', cost: 260,
+              desc: '菜问宗师拳出如风：每次普通攻击有 40% 概率追加一次普通攻击，并进一步提升生命与伤害。',
+              gains: '单人生命 80 → 120 · 伤害 6 → 9 · 护甲 2 · 40% 连击追加一次普攻',
+              stats: { range: 135, guardMaxHp: 120, guardDamage: 9, guardInterval: 0.5, guardRespawn: 8, guardBlock: 1, guardArmor: 2, comboChance: 0.4 }
+            }
+          ]
+        }
+      ]
+    },
+    cabbage: {
+      id: 'cabbage', name: '卷心菜投手塔', role: '场景塔 · 远程炮塔', accent: '#8a5bb5', sceneTower: true,
+      tagline: '紫色田棚下，卷心菜投手把整颗卷心菜抛向尸潮。',
+      base: {
+        name: '卷心菜投手塔', cost: 0, range: 200, interval: 1.5, damage: 40, splash: 60,
+        projectile: 'cabbage',
+        desc: '以整颗卷心菜轰击尸群的远程场景塔。卷心菜落地时对范围内敌人造成溅射伤害；不能建造或铲除，只能升级。'
+      },
+      branches: [
+        {
+          id: 'path', name: '卷心菜特训', tagline: '越抛越大的田园重炮',
+          levels: [
+            {
+              name: '卷心菜投手塔 · 二阶', cost: 200,
+              desc: '卷心菜更沉更远，爆炸范围随之扩大。',
+              gains: '伤害 40 → 65 · 射程 200 → 225 · 爆炸范围 60 → 70',
+              stats: { range: 225, interval: 1.5, damage: 65, splash: 70, projectile: 'cabbage' }
+            },
+            {
+              name: '卷心菜投手塔 · 三阶', cost: 300,
+              desc: '每次攻击有 20% 概率抛出一颗 1.5 倍大的金边卷心菜：造成 100 点伤害，并将命中的僵尸眩晕 1 秒。',
+              gains: '伤害 65 → 90 · 射程 225 → 250 · 爆炸范围 70 → 80 · 20% 巨型卷心菜 100 伤害 + 眩晕 1 秒',
+              stats: { range: 250, interval: 1.5, damage: 90, splash: 80, projectile: 'cabbage', bigChance: 0.2, bigDamage: 100, bigStun: 1.0, bigSplashMul: 1.5, bigScale: 1.5 }
             }
           ]
         }
@@ -462,6 +608,24 @@
       id: 'boss', name: '僵王机甲', hp: 5200, speed: 22, armor: 8, gold: 120,
       leak: 30, melee: { damage: 38, interval: 0.9 }, top: 122, scale: 0.972, boss: true,
       desc: '僵王驾驶的腐化机甲。生命降低时会召唤小鬼，并周期性释放震荡波。'
+    },
+    slime: {
+      id: 'slime', name: '史莱姆僵尸', hp: 200, speed: 50, armor: 0, gold: 8,
+      leak: 3, melee: { damage: 10, interval: 1.0 }, top: 62, scale: 1,
+      splitInto: 'slimelet', splitCount: 2,
+      desc: '软弹的果冻僵尸。被击倒后会分裂成两只小史莱姆：生命减半、攻击翻倍、速度更快。'
+    },
+    slimelet: {
+      id: 'slimelet', name: '小史莱姆僵尸', hp: 100, speed: 80, armor: 0, gold: 8,
+      leak: 1, melee: { damage: 20, interval: 1.0 }, top: 38, scale: 1,
+      desc: '史莱姆僵尸分裂出的小块。生命只有一半，但攻击更痛、跑得更快，漏过扣 1 生命。'
+    },
+    dancer: {
+      id: 'dancer', name: '舞王僵尸', hp: 5200, speed: 22, armor: 0, gold: 120,
+      leak: 30, melee: { damage: 38, interval: 0.9 }, top: 132, scale: 1, boss: true,
+      danceInterval: 8, dancePause: 1.0, danceSummonCount: 4,
+      summonTypes: ['basic', 'cone', 'runner', 'bucket', 'balloon', 'allstar', 'slime'],
+      desc: '踩着迪斯科节拍的僵王。每走 8 秒就停下 1 秒，随机召来四只僵尸——普通、路障、疾跑、铁桶、气球、橄榄球或史莱姆。'
     }
   };
 
@@ -560,14 +724,134 @@
     }
   ];
 
+  const FARM_WAVES = [
+    {
+      name: '晨露试探', bonus: 24,
+      groups: [
+        { type: 'basic', count: 10, start: 0.5, gap: 0.7 },
+        { type: 'slime', count: 2, start: 8.2, gap: 1.1 }
+      ]
+    },
+    {
+      name: '果冻与路障', bonus: 28,
+      groups: [
+        { type: 'basic', count: 8, start: 0.5, gap: 0.7 },
+        { type: 'slime', count: 5, start: 6.2, gap: 1.05 },
+        { type: 'cone', count: 4, start: 12.5, gap: 1.5 }
+      ]
+    },
+    {
+      name: '田埂黏潮', bonus: 32,
+      groups: [
+        { type: 'slime', count: 9, start: 0.5, gap: 0.9 },
+        { type: 'runner', count: 7, start: 8, gap: 0.6 },
+        { type: 'basic', count: 8, start: 14, gap: 0.55 }
+      ]
+    },
+    {
+      name: '飞毛腿与铁桶', bonus: 36,
+      groups: [
+        { type: 'cone', count: 6, start: 0.5, gap: 1.0 },
+        { type: 'slime', count: 6, start: 6, gap: 1.15 },
+        { type: 'bucket', count: 5, start: 13.5, gap: 1.5 },
+        { type: 'basic', count: 8, start: 20, gap: 0.7 }
+      ]
+    },
+    {
+      name: '南瓜车阵', bonus: 40,
+      groups: [
+        { type: 'runner', count: 8, start: 0.5, gap: 0.6 },
+        { type: 'cone', count: 8, start: 5.5, gap: 0.8 },
+        { type: 'slime', count: 8, start: 11.5, gap: 0.95 },
+        { type: 'balloon', count: 4, start: 19, gap: 1.1 },
+        { type: 'basic', count: 10, start: 23, gap: 0.55 }
+      ]
+    },
+    {
+      name: '重装推进', bonus: 44,
+      groups: [
+        { type: 'bucket', count: 6, start: 0.5, gap: 1.2 },
+        { type: 'allstar', count: 4, start: 8, gap: 1.8 },
+        { type: 'slime', count: 8, start: 14, gap: 0.9 },
+        { type: 'basic', count: 10, start: 20.5, gap: 0.5 },
+        { type: 'cone', count: 6, start: 26, gap: 0.7 }
+      ]
+    },
+    {
+      name: '双口黏潮', bonus: 48,
+      groups: [
+        { type: 'slime', count: 12, start: 0.5, gap: 0.7 },
+        { type: 'runner', count: 10, start: 9.5, gap: 0.55 },
+        { type: 'bucket', count: 6, start: 15.5, gap: 1.1 },
+        { type: 'balloon', count: 5, start: 21.5, gap: 1.0 }
+      ]
+    },
+    {
+      name: '丰收的代价', bonus: 52,
+      groups: [
+        { type: 'cone', count: 10, start: 0.5, gap: 0.7 },
+        { type: 'allstar', count: 5, start: 8, gap: 1.5 },
+        { type: 'slime', count: 10, start: 15, gap: 0.8 },
+        { type: 'bucket', count: 6, start: 22, gap: 1.0 },
+        { type: 'basic', count: 10, start: 27, gap: 0.45 }
+      ]
+    },
+    {
+      name: '尸潮漫田', bonus: 56,
+      groups: [
+        { type: 'basic', count: 20, start: 0.5, gap: 0.32 },
+        { type: 'slime', count: 14, start: 3, gap: 0.65 },
+        { type: 'runner', count: 12, start: 11, gap: 0.4 },
+        { type: 'cone', count: 10, start: 16.5, gap: 0.55 },
+        { type: 'balloon', count: 5, start: 23, gap: 0.8 }
+      ]
+    },
+    {
+      name: '铁桶与橄榄球', bonus: 60,
+      groups: [
+        { type: 'bucket', count: 8, start: 0.5, gap: 0.75 },
+        { type: 'allstar', count: 7, start: 8, gap: 1.05 },
+        { type: 'slime', count: 10, start: 14.5, gap: 0.8 },
+        { type: 'cone', count: 10, start: 21, gap: 0.6 },
+        { type: 'balloon', count: 5, start: 27, gap: 0.7 }
+      ]
+    },
+    {
+      name: '最后一簸箕', bonus: 64,
+      groups: [
+        { type: 'slime', count: 14, start: 0.5, gap: 0.55 },
+        { type: 'basic', count: 16, start: 4.5, gap: 0.35 },
+        { type: 'runner', count: 10, start: 10.5, gap: 0.5 },
+        { type: 'bucket', count: 8, start: 15.5, gap: 0.8 },
+        { type: 'allstar', count: 6, start: 21.5, gap: 1.2 },
+        { type: 'balloon', count: 6, start: 27, gap: 0.7 },
+        { type: 'cone', count: 10, start: 31, gap: 0.5 }
+      ]
+    },
+    {
+      name: '舞王压轴', bonus: 70,
+      groups: [
+        { type: 'dancer', count: 1, start: 2, gap: 1, route: 'A' },
+        { type: 'slime', count: 8, start: 5, gap: 1.2 },
+        { type: 'cone', count: 8, start: 12, gap: 0.8 },
+        { type: 'runner', count: 8, start: 18, gap: 0.6 },
+        { type: 'bucket', count: 5, start: 23, gap: 1.3 },
+        { type: 'allstar', count: 4, start: 29, gap: 1.8 },
+        { type: 'balloon', count: 4, start: 34, gap: 1.0 },
+        { type: 'basic', count: 8, start: 38, gap: 0.7 }
+      ]
+    }
+  ];
+
   function buildWaveSpawns(waveIndex) {
-    const wave = WAVES[waveIndex];
+    const lvl = activeLevel();
+    const wave = lvl.waves[waveIndex];
     if (!wave) return [];
     const spawns = [];
     let alt = waveIndex;
     wave.groups.forEach(function (g) {
       for (let i = 0; i < g.count; i++) {
-        const route = g.route || ROUTE_IDS[alt % ROUTE_IDS.length];
+        const route = g.route || lvl.routeIds[alt % lvl.routeIds.length];
         if (!g.route) alt++;
         spawns.push({ t: g.start + i * g.gap, type: g.type, route: route });
       }
@@ -577,7 +861,7 @@
   }
 
   function waveComposition(waveIndex) {
-    const wave = WAVES[waveIndex];
+    const wave = activeLevel().waves[waveIndex];
     if (!wave) return [];
     const counts = {};
     wave.groups.forEach(function (g) { counts[g.type] = (counts[g.type] || 0) + g.count; });
@@ -596,10 +880,11 @@
 
   const HERO = {
     name: '阿豆', title: '豌豆游侠', fullName: '豌豆游侠 · 阿豆',
-    maxHp: 420, damage: 26, interval: 0.7, range: 165, speed: 138,
+    maxHp: 150, damage: 26, interval: 0.7, range: 165, speed: 138,
+    tripleChance: 0.25, tripleCount: 3, tripleDelay: 0.08,
     respawn: 12, regen: 12, hpRegenDelay: 4,
     projectileSpeed: 660, blockLimit: 1,
-    desc: '可自由移动的远程游侠。点击地面即可移动；靠近僵尸时会自动停下拦截一只并射击。'
+    desc: '可自由移动的远程游侠。点击地面即可移动；靠近僵尸时会自动停下拦截一只并射击。生命 150，每次攻击有 25% 概率连续射出 3 颗豌豆。'
   };
 
   const SKILLS = {
@@ -621,19 +906,59 @@
 
   const SKILL_ORDER = ['vine', 'cherry'];
 
-  window.VGData = {
+  const LEVELS = {
+    forest: {
+      id: 'forest', meta: MAP_META, paths: PATHS, routeIds: ROUTE_IDS,
+      junctions: [JUNCTION_N, JUNCTION_S, JUNCTION_M], homes: [CORE],
+      core: CORE, heroStart: HERO_START, pond: POND, slots: SLOTS, waves: WAVES
+    },
+    farm: {
+      id: 'farm', meta: FARM_MAP_META, paths: FARM_PATHS, routeIds: FARM_ROUTE_IDS,
+      junctions: FARM_MAP_META.junctions, homes: FARM_MAP_META.homes,
+      core: FARM_HOME_TOP, heroStart: FARM_MAP_META.heroStart, pond: null,
+      slots: FARM_SLOTS, waves: FARM_WAVES
+    }
+  };
+  const LEVEL_ORDER = ['forest', 'farm'];
+  const LEVEL_CARDS = [
+    { id: 'forest', chapter: '第一关', name: '晨露小径', subtitle: MAP_META.subtitle, totalWaves: 10, buildable: 17, scene: 0, tag: '经典' },
+    { id: 'farm', chapter: '第二关', name: '金穗农庄', subtitle: FARM_MAP_META.subtitle, totalWaves: 12, buildable: 12, scene: 2, tag: '新' }
+  ];
+
+  function useLevel(id) {
+    if (LEVELS[id]) activeLevelId = id;
+    return activeLevelId;
+  }
+
+  const VGData = {
     W: W, H: H, TOP_H: TOP_H, BOTTOM_H: BOTTOM_H,
-    PATHS: PATHS, ROUTE_IDS: ROUTE_IDS,
-    JUNCTIONS: [JUNCTION_N, JUNCTION_S, JUNCTION_M],
     pointOnPath: pointOnPath, nearestOnPaths: nearestOnPaths,
-    CORE: CORE, HERO_START: HERO_START, POND: POND,
-    SLOTS: SLOTS, MAP_META: MAP_META,
     DIFFICULTY_ORDER: DIFFICULTY_ORDER, DIFFICULTIES: DIFFICULTIES,
     TOWERS: TOWERS, TOWER_ORDER: TOWER_ORDER, getTowerStats: getTowerStats,
     SQUAD: SQUAD, EARLY_CALL: EARLY_CALL,
-    ENEMIES: ENEMIES, WAVES: WAVES,
+    ENEMIES: ENEMIES,
     buildWaveSpawns: buildWaveSpawns, waveComposition: waveComposition,
     prepTimeForWave: prepTimeForWave,
-    HERO: HERO, SKILLS: SKILLS, SKILL_ORDER: SKILL_ORDER
+    HERO: HERO, SKILLS: SKILLS, SKILL_ORDER: SKILL_ORDER,
+    LEVEL_ORDER: LEVEL_ORDER, LEVEL_CARDS: LEVEL_CARDS, LEVELS: LEVELS,
+    useLevel: useLevel,
+    currentLevelId: function () { return activeLevelId; }
   };
+  const levelGetters = {
+    PATHS: function () { return activeLevel().paths; },
+    ROUTE_IDS: function () { return activeLevel().routeIds; },
+    JUNCTIONS: function () { return activeLevel().junctions; },
+    CORE: function () { return activeLevel().core; },
+    HOMES: function () { return activeLevel().homes; },
+    SPAWNS: function () { return activeLevel().meta.spawns || []; },
+    HERO_START: function () { return activeLevel().heroStart; },
+    POND: function () { return activeLevel().pond; },
+    SLOTS: function () { return activeLevel().slots; },
+    MAP_META: function () { return activeLevel().meta; },
+    WAVES: function () { return activeLevel().waves; }
+  };
+  Object.keys(levelGetters).forEach(function (key) {
+    Object.defineProperty(VGData, key, { enumerable: true, configurable: true, get: levelGetters[key] });
+  });
+  window.VGData = VGData;
 })();

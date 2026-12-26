@@ -42,11 +42,16 @@ try {
   await session.eval(`window.__VERDANT_DEBUG__.gold(1000)`);
   await session.eval(`document.querySelector('#popover [data-opt="0"]').click()`);
   await sleep(250);
-  s = await state(); console.log('3) upgrade to L2', JSON.stringify(s.towers));
+  s = await state(); console.log('3) upgrade to L2 (popover should auto-close)', JSON.stringify(s.towers), 'selected', s.selectedSlot);
+  // Upgrading closes the panel: click the tower again to inspect the next upgrade.
+  await session.clickLogical(595, 375); await sleep(180);
   await session.screenshot('screenshots/05-level3-popover.png');
+  console.log('   L3 options', await session.eval(`Array.from(document.querySelectorAll('#popover [data-opt]')).map(b=>b.innerText.replace(/\\n/g,' | '))`));
   await session.eval(`document.querySelector('#popover [data-opt="0"]').click()`);
   await sleep(250);
   s = await state(); console.log('4) upgrade to L3', JSON.stringify(s.towers), 'gold', s.gold);
+  // Reopen the max-level panel for the screenshot.
+  await session.clickLogical(595, 375); await sleep(180);
   await session.screenshot('screenshots/06-max-tower-popover.png');
 
   // close popover by pressing Escape
@@ -86,7 +91,7 @@ try {
 
   // check save exists and reload -> continue
   await sleep(200);
-  console.log('12) save wrapper', await session.eval(`JSON.parse(localStorage.getItem('verdant_save_v4')).snapshot.waveIndex`));
+  console.log('12) save wrapper', await session.eval(`JSON.parse(localStorage.getItem('verdant_save_v5')).snapshot.waveIndex`));
   await session.goto(pathToFileURL(path.resolve('index.html')).href);
   await sleep(500);
   console.log('13) after reload continue button visible', await session.eval(`!document.getElementById('btn-continue').classList.contains('hidden')`), await session.eval(`document.getElementById('continue-sub').innerText`));

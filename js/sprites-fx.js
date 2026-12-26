@@ -216,6 +216,41 @@
       ctx.scale(p.scale || 1, p.scale || 1);
       A._sp.drawMelonBall(ctx, 0, 0, r, p.level || 2, t);
       ctx.restore();
+    } else if (kind === 'cabbage') {
+      const r = 7.0;
+      const big = !!p.big;
+      const sc = big ? (p.bigScale || 1.5) : 1;
+      if (big) A.glowDot(ctx, x, y - (p.arc || 0) * 62, r * 6.4, 'rgba(255,222,130,.72)', 0.5);
+      else A.glowDot(ctx, x, y - (p.arc || 0) * 62, r * 3.2, 'rgba(190,235,120,.38)', 0.4);
+      ctx.save();
+      // The straight ground line stays in p.y; the visual arc lifts the cabbage.
+      ctx.translate(x, y - (p.arc || 0) * 62);
+      ctx.rotate(p.spin || 0);
+      ctx.scale(sc, sc);
+      // outer leafy wrapper
+      A.ellipse(ctx, 0, 0, r * 1.42, r * 1.28);
+      ctx.fillStyle = big ? '#77ad4b' : '#79b858'; ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.1; ctx.lineJoin = 'round'; ctx.stroke();
+      A.leaf(ctx, -r * 0.95, r * 0.15, r * 0.95, r * 0.45, -0.9, '#91c965', INK, 1.5, null);
+      A.leaf(ctx, r * 0.9, r * 0.05, r * 0.9, r * 0.4, 0.78, '#6aa650', INK, 1.5, null);
+      A.leaf(ctx, r * 0.05, r * 0.78, r * 0.86, r * 0.36, 1.7, '#84bc5a', INK, 1.5, null);
+      // tightly wrapped pale heart
+      A.fillEllipse(ctx, 0, -r * 0.05, r * 0.78, r * 0.72, '#d9ecab', INK, 1.9);
+      A.fillEllipse(ctx, -r * 0.2, -r * 0.26, r * 0.4, r * 0.25, '#eef8c8');
+      ctx.strokeStyle = 'rgba(88,133,64,.72)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.16); ctx.quadraticCurveTo(0, r * 0.14, r * 0.55, -r * 0.18);
+      ctx.moveTo(-r * 0.35, r * 0.31); ctx.quadraticCurveTo(0, r * 0.46, r * 0.38, r * 0.27);
+      ctx.stroke();
+      if (big) {
+        // golden ribbons for the 1.5x stun cabbage
+        ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.05, -r * 0.82); ctx.quadraticCurveTo(0, -r * 1.22, r * 1.05, -r * 0.82);
+        ctx.stroke();
+        A.fillEllipse(ctx, -r * 0.28, -r * 0.3, r * 0.26, r * 0.17, 'rgba(255,255,230,.85)');
+      }
+      ctx.restore();
     } else if (kind === 'snowball') {
       const r = p.r || 5;
       A.fillEllipse(ctx, x, y, r, r, '#e5f9ff', INK, 1.8);

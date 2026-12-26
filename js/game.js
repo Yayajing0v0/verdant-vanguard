@@ -12,11 +12,11 @@
   const W = D.W;
   const H = D.H;
   const TAU = Math.PI * 2;
-  const WAVE_TOTAL = D.MAP_META.totalWaves;
+  let WAVE_TOTAL = D.MAP_META.totalWaves;
 
   const KEYS = {
     settings: 'verdant_settings_v1',
-    save: 'verdant_save_v4',
+    save: 'verdant_save_v5',
     records: 'verdant_records_v1'
   };
 
@@ -27,7 +27,8 @@
     mode: 'menu',
     run: null,
     difficulty: 'normal',
-    settings: { difficulty: 'normal', sound: true, tutorialSeen: false },
+    level: 'forest',
+    settings: { difficulty: 'normal', level: 'forest', sound: true, tutorialSeen: false },
     records: {},
     pendingSave: null,
     modal: null,
@@ -60,8 +61,19 @@
     return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60);
   }
   function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+  function recordKey(difficultyId, levelId) {
+    return (levelId || 'forest') === 'forest' ? difficultyId : (levelId || 'forest') + ':' + difficultyId;
+  }
   function currentRecord() {
-    return State.records[State.difficulty] || { wins: 0, bestWave: 0, bestStars: 0, bestLives: 0, bestTime: 0 };
+    return State.records[recordKey(State.difficulty, State.level)] || { wins: 0, bestWave: 0, bestStars: 0, bestLives: 0, bestTime: 0 };
+  }
+
+  function applyLevel(levelId) {
+    const id = D.useLevel(levelId || State.level || 'forest');
+    WAVE_TOTAL = D.MAP_META.totalWaves;
+    State.level = id;
+    if (State.settings) State.settings.level = id;
+    return id;
   }
 
   /* ------------------------------------------------------------------ */
@@ -93,8 +105,9 @@
   }
 
   function normalizeSettings(raw) {
-    const s = Object.assign({ difficulty: 'normal', sound: true, tutorialSeen: false }, raw || {});
+    const s = Object.assign({ difficulty: 'normal', level: 'forest', sound: true, tutorialSeen: false }, raw || {});
     if (!D.DIFFICULTIES[s.difficulty]) s.difficulty = 'normal';
+    if (D.LEVEL_ORDER.indexOf(s.level) < 0) s.level = 'forest';
     s.sound = s.sound !== false;
     s.tutorialSeen = !!s.tutorialSeen;
     return s;
@@ -115,9 +128,12 @@
   function loadRecords() {
     const raw = readStore(KEYS.records);
     State.records = {};
-    D.DIFFICULTY_ORDER.forEach(function (id) {
-      const r = raw && raw[id] ? raw[id] : null;
-      State.records[id] = r ? Object.assign(defaultRecord(), r) : defaultRecord();
+    D.LEVEL_ORDER.forEach(function (lid) {
+      D.DIFFICULTY_ORDER.forEach(function (id) {
+        const key = recordKey(id, lid);
+        const r = raw && raw[key] ? raw[key] : null;
+        State.records[key] = r ? Object.assign(defaultRecord(), r) : defaultRecord();
+      });
     });
   }
 
@@ -126,8 +142,9 @@
   }
 
   function validPendingSave(wrapper) {
-    return !!(wrapper && wrapper.v === 4 && wrapper.snapshot && typeof wrapper.snapshot === 'object' &&
+    return !!(wrapper && wrapper.v === 5 && wrapper.snapshot && typeof wrapper.snapshot === 'object' &&
       D.DIFFICULTIES[wrapper.snapshot.difficulty] &&
+      D.LEVEL_ORDER.indexOf(wrapper.snapshot.levelId || 'forest') >= 0 &&
       (wrapper.snapshot.phase === 'prep' || wrapper.snapshot.phase === 'wave') &&
       Number.isFinite(wrapper.snapshot.waveIndex));
   }
@@ -138,7 +155,8 @@
 
   function makeRun(difficultyId) {
     const diff = D.DIFFICULTIES[difficultyId] || D.DIFFICULTIES.normal;
-    return {
+    const run = {
+      levelId: D.currentLevelId(),
       difficulty: diff.id,
       phase: 'prep',
       waveIndex: 0,
@@ -186,11 +204,14 @@
       resultShown: false,
       seed: (Date.now() & 0xffff) || 1
     };
+    ensureSceneTowers(run);
+    return run;
   }
 
   function serializeRun(run) {
     return {
-      v: 3,
+      v: 4,
+      levelId: run.levelId || D.currentLevelId(),
       difficulty: run.difficulty,
       phase: run.phase,
       waveIndex: run.waveIndex,
@@ -217,6 +238,7 @@
       towers: run.towers.map(function (t) {
         return {
           id: t.id, slot: t.slot, type: t.type, branch: t.branch || null, level: t.level,
+          fixed: !!t.fixed,
           spent: t.spent, cd: t.cd, coinCd: t.coinCd, aimDir: t.aimDir,
           phase: t.phase, recoil: t.recoil || 0,
           rally: t.rally ? { x: t.rally.x, y: t.rally.y, route: t.rally.route, d: t.rally.d } : null,
@@ -234,6 +256,7 @@
           id: e.id, type: e.type, route: e.route, d: e.d, hp: e.hp, maxHp: e.maxHp,
           air: !!e.air, slowT: e.slowT, slowMul: e.slowMul, rootT: e.rootT,
           burnT: e.burnT, burnDps: e.burnDps, vineT: e.vineT, vineDps: e.vineDps,
+          stunT: e.stunT || 0, danceCd: e.danceCd || 0, danceT: e.danceT || 0,
           meleeCd: e.meleeCd, meleeDmg: e.meleeDmg, goldValue: e.goldValue,
           leakValue: e.leakValue, armor: e.armor, phase: e.phase, wave: e.wave == null ? null : e.wave,
           summonStage: e.summonStage || 0, shockCd: e.shockCd || 0
@@ -296,6 +319,38 @@
     return makeSquadAt(tower, { x: post.x, y: post.y, route: post.route, d: post.d });
   }
 
+  function isSquadTower(type) {
+    return type === 'nut' || type === 'bokchoy';
+  }
+
+  function ensureSceneTowers(run) {
+    const meta = D.MAP_META;
+    if (!meta.sceneTowers || !meta.sceneTowers.length) return;
+    for (let i = 0; i < meta.sceneTowers.length; i++) {
+      const scene = meta.sceneTowers[i];
+      let slotIndex = -1;
+      for (let j = 0; j < D.SLOTS.length; j++) {
+        if (D.SLOTS[j].scene && D.SLOTS[j].sceneType === scene.type) { slotIndex = j; break; }
+      }
+      if (slotIndex < 0) continue;
+      let tower = findTowerBySlot(run, slotIndex);
+      if (!tower) {
+        tower = {
+          id: run.nextTowerId++, slot: slotIndex, type: scene.type,
+          branch: null, level: 1, spent: 0, cd: 0, coinCd: 0,
+          aimDir: -1, phase: 0, recoil: 0, guards: [], rally: null, fixed: true
+        };
+        run.towers.push(tower);
+      }
+      run.nextTowerId = Math.max(run.nextTowerId, tower.id + 1);
+      tower.fixed = true;
+      tower.type = scene.type;
+      if (isSquadTower(tower.type) && (!tower.guards || !tower.guards.length)) {
+        tower.guards = makeSquad(tower, D.SLOTS[slotIndex]);
+      }
+    }
+  }
+
   function findRallyCandidate(tower, px, py) {
     const slot = D.SLOTS[tower.slot];
     const st = getStats(tower);
@@ -317,7 +372,10 @@
 
   function deserializeRun(s) {
     if (!s || !D.DIFFICULTIES[s.difficulty] || (s.phase !== 'prep' && s.phase !== 'wave')) throw new Error('bad snapshot');
+    const levelId = D.LEVEL_ORDER.indexOf(s.levelId || 'forest') >= 0 ? (s.levelId || 'forest') : 'forest';
+    applyLevel(levelId);
     const run = makeRun(s.difficulty);
+    run.levelId = levelId;
     run.phase = s.phase;
     run.waveIndex = clamp(Math.floor(Number(s.waveIndex) || 0), 0, WAVE_TOTAL - 1);
     run.prepTimer = clamp(Number(s.prepTimer) || 0, 0, 999);
@@ -362,10 +420,11 @@
         spent: Math.max(0, Math.round(Number(t.spent) || 0)),
         cd: Math.max(0, Number(t.cd) || 0), coinCd: Math.max(0, Number(t.coinCd) || 0),
         aimDir: t.aimDir === -1 ? -1 : 1, phase: Number(t.phase) || 0,
-        recoil: clamp(Number(t.recoil) || 0, 0, 1), guards: [], rally: null
+        recoil: clamp(Number(t.recoil) || 0, 0, 1), guards: [], rally: null,
+        fixed: !!def.sceneTower
       };
       run.nextTowerId = Math.max(run.nextTowerId, nt.id + 1);
-      if (nt.type === 'nut') {
+      if (isSquadTower(nt.type)) {
         const st = getStats(nt);
         const slot = D.SLOTS[nt.slot];
         let rally = null;
@@ -408,6 +467,7 @@
       }
       return nt;
     });
+    ensureSceneTowers(run);
 
     run.enemies = (Array.isArray(s.enemies) ? s.enemies : []).filter(function (e) {
       return e && D.ENEMIES[e.type];
@@ -421,6 +481,9 @@
         air: es.air === undefined ? !!cfg.air : !!es.air,
         slowT: Math.max(0, Number(es.slowT) || 0), slowMul: Number(es.slowMul) || 1,
         rootT: Math.max(0, Number(es.rootT) || 0),
+        stunT: Math.max(0, Number(es.stunT) || 0),
+        danceCd: Math.max(0, Number(es.danceCd) || (cfg.danceInterval || 0)),
+        danceT: Math.max(0, Number(es.danceT) || 0),
         burnT: Math.max(0, Number(es.burnT) || 0), burnDps: Math.max(0, Number(es.burnDps) || 0),
         vineT: Math.max(0, Number(es.vineT) || 0), vineDps: Math.max(0, Number(es.vineDps) || 0),
         meleeCd: Math.max(0, Number(es.meleeCd) || 0), meleeDmg: Math.max(0, Number(es.meleeDmg) || 0),
@@ -495,14 +558,14 @@
       run.waveTime = 0;
     }
     run.bossId = null;
-    run.enemies.forEach(function (e) { if (e.type === 'boss' && !e.dead) run.bossId = e.id; });
+    run.enemies.forEach(function (e) { if ((D.ENEMIES[e.type] || {}).boss && !e.dead) run.bossId = e.id; });
     return run;
   }
 
   function saveRun() {
     const run = State.run;
     if (!run || State.mode !== 'game' || run.phase === 'victory' || run.phase === 'defeat') return;
-    const wrapper = { v: 4, savedAt: Date.now(), snapshot: serializeRun(run) };
+    const wrapper = { v: 5, savedAt: Date.now(), snapshot: serializeRun(run) };
     State.pendingSave = wrapper;
     writeStore(KEYS.save, wrapper);
     State.lastSaveAt = State.realTime;
@@ -543,7 +606,8 @@
 
   function findBoss(run) {
     for (let i = 0; i < run.enemies.length; i++) {
-      if (run.enemies[i].type === 'boss' && !run.enemies[i].dead) return run.enemies[i];
+      const e = run.enemies[i];
+      if (!e.dead && (D.ENEMIES[e.type] || {}).boss) return e;
     }
     return null;
   }
@@ -611,9 +675,19 @@
     if (ws.index === run.waveIndex) run.waveResolved = ws.resolved;
   }
 
+  function addWaveEnemies(run, waveId, count) {
+    if (!(count > 0)) return;
+    if (waveId == null) { run.waveTotal += count; return; }
+    const ws = findWaveState(run, waveId);
+    if (ws) {
+      ws.total += count;
+      if (waveId === run.waveIndex) run.waveTotal = ws.total;
+    }
+  }
+
   function aimPoint(e) {
     if (e.type === 'balloon' && e.air) return { x: e.x, y: e.y - 58 };
-    if (e.type === 'boss') return { x: e.x, y: e.y - 49 };
+    if ((D.ENEMIES[e.type] || {}).boss) return { x: e.x, y: e.y - (e.type === 'dancer' ? 64 : 49) };
     return { x: e.x, y: e.y - 26 };
   }
 
@@ -642,6 +716,10 @@
     balloon: '新僵尸：气球僵尸 — 打掉一半生命后气球会破，落地后就能被拦截。',
     allstar: '新僵尸：橄榄球僵尸 — 又快又硬，优先集火！',
     imp: '僵王召唤了小鬼！'
+    ,
+    slime: '新僵尸：史莱姆僵尸 — 倒下后会分裂成两只更快、更痛的小史莱姆！',
+    slimelet: '小史莱姆僵尸出现了 — 血少但攻击翻倍，小心别漏过。',
+    dancer: '舞王僵尸登场 — 每走 8 秒会停下 1 秒，随机召唤四只僵尸。'
   };
 
   function addEffect(run, type, x, y, fields) {
@@ -746,7 +824,7 @@
       d: Math.max(0, d || 0),
       hp: hp, maxHp: hp,
       air: !!cfg.air,
-      slowT: 0, slowMul: 1, rootT: 0,
+      slowT: 0, slowMul: 1, rootT: 0, stunT: 0,
       burnT: 0, burnDps: 0, vineT: 0, vineDps: 0,
       meleeCd: 0.55,
       meleeDmg: cfg.melee ? cfg.melee.damage * diff.enemyDmg : 0,
@@ -756,14 +834,17 @@
       phase: (id * 1.618 + (run.seed || 0) * 0.01) % TAU,
       dead: false, blocked: null, hitT: 0, x: 0, y: 0, angle: 0,
       wave: o.wave == null ? null : o.wave,
-      summonStage: 0, shockCd: cfg.boss ? 7.5 : 0
+      summonStage: 0, shockCd: cfg.boss && type === 'boss' ? 7.5 : 0,
+      danceCd: type === 'dancer' ? (cfg.danceInterval || 8) : 0,
+      danceT: 0
     };
     updateEnemyPosition(e);
     run.enemies.push(e);
     if (cfg.boss) {
       run.bossId = id;
       AU.play('bossRoar');
-      showToast('僵王机甲降临！小心它的震荡波与召唤。', 'warn', 3200);
+      if (type === 'dancer') showToast('舞王僵尸登场！每走 8 秒会停下召唤四只僵尸。', 'warn', 3200);
+      else showToast('僵王机甲降临！小心它的震荡波与召唤。', 'warn', 3200);
     } else if (!run.seenTypes[type]) {
       if (!o.silent && ENEMY_INTROS[type]) showToast(ENEMY_INTROS[type], 'info', 3200);
     }
@@ -787,17 +868,35 @@
     run.kills++;
     settleEnemyWave(run, e);
     addGold(run, e.goldValue, { earned: true, x: e.x, y: e.y - 38, floater: true, coinParticles: true, throttle: 65 });
-    spawnLeafBurst(run, e.x, e.y - 22, e.type === 'boss' ? 24 : 5);
-    spawnBurst(run, e.x, e.y - 32, ['#d5d7a4', '#928f69', '#f1d787'], e.type === 'boss' ? 22 : 5, { speed: 85, size: 3.5, life: 0.45, gravity: 150 });
-    if (e.type === 'boss') {
+    const cfg = D.ENEMIES[e.type] || {};
+    spawnLeafBurst(run, e.x, e.y - 22, cfg.boss ? 24 : 5);
+    spawnBurst(run, e.x, e.y - 32, ['#d5d7a4', '#928f69', '#f1d787'], cfg.boss ? 22 : 5, { speed: 85, size: 3.5, life: 0.45, gravity: 150 });
+    if (cfg.boss) {
       run.bossId = null;
       run.shake = Math.max(run.shake, 1.25);
       addEffect(run, 'explosion', e.x, e.y - 42, { r: 138, age: 0, dur: 0.85, layer: 'front', seed: e.id });
       addEffect(run, 'sparkleRing', e.x, e.y - 4, { r: 128, age: 0, dur: 0.9, layer: 'front', color: 'rgba(255,214,110,.95)', dot: 'rgba(255,236,158,.95)', seed: e.id });
-      addFloater(run, '僵王机甲倒下了！', e.x, e.y - 136, '#ffe59b', 25);
+      const bossName = cfg.name || '僵王';
+      addFloater(run, bossName + '倒下了！', e.x, e.y - 136, '#ffe59b', 25);
       AU.play('explosion');
-      showToast('僵王机甲倒下了！消灭剩余的小鬼！', 'success', 3200);
+      showToast(bossName + '倒下了！' + (e.type === 'dancer' ? '清理它召来的僵尸！' : '消灭剩余的小鬼！'), 'success', 3200);
+    } else if (cfg.splitInto) {
+      splitSlime(run, e);
     }
+  }
+
+  function splitSlime(run, e) {
+    const cfg = D.ENEMIES[e.type];
+    if (!cfg || !cfg.splitInto) return;
+    const count = cfg.splitCount || 2;
+    const total = D.PATHS[e.route].total;
+    for (let i = 0; i < count; i++) {
+      const d = clamp(e.d + (i === 0 ? -10 : 10), 0, Math.max(0, total - 2));
+      spawnEnemy(run, cfg.splitInto, e.route, d, { silent: true, wave: e.wave });
+    }
+    addWaveEnemies(run, e.wave, count);
+    addFloater(run, '分裂！', e.x, e.y - 44, '#c5f49b', 13);
+    spawnBurst(run, e.x, e.y - 24, ['#9bd46a', '#c4ee8e', '#6fbf5b'], 8, { speed: 80, gravity: 160, size: 4, life: 0.45 });
   }
 
   function leakEnemy(run, e) {
@@ -809,8 +908,9 @@
     run.lives = Math.max(0, run.lives - e.leakValue);
     run.damageFlash = Math.max(run.damageFlash, 1);
     run.shake = Math.max(run.shake, 0.42);
-    addEffect(run, 'coreHit', D.CORE.x + 12, 354, { age: 0, dur: 0.65, layer: 'front' });
-    addFloater(run, '-' + e.leakValue + ' 生命', D.CORE.x + 58, 300, '#ffb6a2', 21);
+    const home = (D.PATHS[e.route] && D.PATHS[e.route].home) || (D.HOMES && D.HOMES[0]) || D.CORE;
+    addEffect(run, 'coreHit', home.x + 12, home.y - 28, { age: 0, dur: 0.65, layer: 'front' });
+    addFloater(run, '-' + e.leakValue + ' 生命', home.x + 58, home.y - 82, '#ffb6a2', 21);
     AU.play('leak');
     bumpStat('lives');
     if (run.lives <= 0) endRun(run, false);
@@ -841,6 +941,11 @@
     if (!e || e.dead || !(dps > 0) || !(time > 0)) return;
     e.burnDps = Math.max(e.burnDps, dps);
     e.burnT = Math.max(e.burnT, time);
+  }
+
+  function applyStun(e, time) {
+    if (!e || e.dead || !(time > 0)) return;
+    e.stunT = Math.max(e.stunT || 0, time);
   }
 
   /* ------------------------------------------------------------------ */
@@ -903,7 +1008,7 @@
   function buildTower(run, slotIndex, type, opts) {
     const def = D.TOWERS[type];
     const slot = D.SLOTS[slotIndex];
-    if (!def || !slot || findTowerBySlot(run, slotIndex)) return null;
+    if (!def || !slot || slot.scene || def.sceneTower || findTowerBySlot(run, slotIndex)) return null;
     const o = opts || {};
     const cost = def.base.cost;
     if (!o.free) {
@@ -916,7 +1021,7 @@
       spent: cost, cd: 0, coinCd: 1.0, aimDir: 1,
       phase: (id * 0.713) % TAU, recoil: 0, guards: [], rally: null
     };
-    if (type === 'nut') t.guards = makeSquad(t, slot);
+    if (isSquadTower(type)) t.guards = makeSquad(t, slot);
     run.towers.push(t);
     run.stats.towersBuilt++;
     addEffect(run, 'sparkleRing', slot.x, slot.y, { r: 54, age: 0, dur: 0.55, layer: 'front', color: 'rgba(255,231,146,.9)', seed: id });
@@ -950,7 +1055,7 @@
     tower.cd = Math.min(tower.cd, 0.2);
     tower.coinCd = Math.min(tower.coinCd, 1.0);
     tower.recoil = 0;
-    if (tower.type === 'nut') {
+    if (isSquadTower(tower.type)) {
       const st = getStats(tower);
       if (!tower.guards || !tower.guards.length) tower.guards = makeSquad(tower, D.SLOTS[tower.slot]);
       for (let gi = 0; gi < tower.guards.length; gi++) {
@@ -978,7 +1083,7 @@
   }
 
   function sellTower(run, tower) {
-    if (!tower) return 0;
+    if (!tower || tower.fixed) return 0;
     const idx = run.towers.indexOf(tower);
     if (idx < 0) return 0;
     const refund = Math.floor(tower.spent * 0.7);
@@ -1017,6 +1122,8 @@
   function towerProjectileKind(tower) {
     if (tower.type === 'pea') return tower.branch === 'fire' ? 'fire' : 'pea';
     if (tower.type === 'snow') return tower.branch === 'melon' ? 'melon' : 'ice';
+    if (tower.type === 'cabbage') return 'cabbage';
+    if (tower.type === 'bokchoy') return 'pea';
     return 'sun';
   }
 
@@ -1046,27 +1153,44 @@
 
     const kind = towerProjectileKind(tower);
     const shots = stats.shots || 1;
+    let bigCabbage = false;
+    let shotDamage = stats.damage;
+    let shotSplash = stats.splash || 0;
+    let stunTime = 0;
+    let bigScale = 1;
+    if (tower.type === 'cabbage' && (stats.bigChance || 0) > 0 && Math.random() < stats.bigChance) {
+      bigCabbage = true;
+      shotDamage = stats.bigDamage || 100;
+      shotSplash = (stats.splash || 0) * (stats.bigSplashMul || 1.5);
+      stunTime = stats.bigStun || 1.0;
+      bigScale = stats.bigScale || 1.5;
+      addFloater(run, '巨型卷心菜！', slot.x, slot.y - 98, '#ffe9a6', 13);
+    }
     let speed = 565;
     if (kind === 'fire') speed = 500;
     if (kind === 'ice') speed = 550;
     if (kind === 'melon') speed = 430;
+    if (kind === 'cabbage') speed = 430;
     if (kind === 'sun') speed = 520;
     for (let i = 0; i < shots; i++) {
       const off = shots > 1 ? (i - (shots - 1) / 2) * 8 : 0;
-      const sx = slot.x + tower.aimDir * (kind === 'melon' ? 18 : 24);
-      const sy = slot.y - (kind === 'melon' ? 64 : 60) + off;
+      const lobbed = kind === 'melon' || kind === 'cabbage';
+      const sx = slot.x + tower.aimDir * (lobbed ? 18 : 24);
+      const sy = slot.y - (lobbed ? 64 : 60) + off;
       run.projectiles.push({
         kind: kind, hero: false,
         x: sx, y: sy,
         targetId: target.id, lastTx: ap.x, lastTy: ap.y,
-        damage: stats.damage,
-        splash: stats.splash || 0,
+        damage: shotDamage,
+        splash: shotSplash,
+        stunTime: stunTime,
+        big: bigCabbage, bigScale: bigScale,
         burnDps: stats.burnDps || 0,
         burnTime: stats.burnTime || 0,
         slowMul: stats.slowMul || 1,
         slowTime: stats.slowTime || 0,
         speed: speed, angle: Math.atan2(ap.y - sy, ap.x - sx),
-        age: 0, delay: i * 0.055, r: kind === 'melon' ? 7.2 : (kind === 'fire' ? 4.8 : 3.9),
+        age: 0, delay: i * 0.055, r: kind === 'melon' ? 7.2 : (kind === 'cabbage' ? (bigCabbage ? 8.4 : 6.8) : (kind === 'fire' ? 4.8 : 3.9)),
         level: tower.level, phase: tower.id * 0.8 + i,
         totalDist: dist(sx, sy, ap.x, ap.y), traveled: 0, arc: 0, spin: 0
       });
@@ -1074,6 +1198,7 @@
     if (kind === 'fire') AU.playThrottled('shoot_fire', 105);
     else if (kind === 'ice') AU.playThrottled('shoot_ice', 100);
     else if (kind === 'melon') AU.playThrottled('shoot_melon', 170);
+    else if (kind === 'cabbage') AU.playThrottled('shoot_melon', 150);
     else if (kind === 'sun') AU.playThrottled('shoot_sun', 115);
     else AU.playThrottled('shoot_pea', tower.type === 'pea' && tower.branch === 'rapid' ? 46 : 70);
   }
@@ -1123,10 +1248,26 @@
         if (e.dead) continue;
         if (p.burnDps > 0) applyBurn(e, p.burnDps, p.burnTime);
         if (p.slowMul < 1) applySlow(e, p.slowMul, p.slowTime);
+        if (p.stunTime > 0) applyStun(e, p.stunTime);
       }
       if (kind === 'melon') {
         addEffect(run, 'nova', p.x, p.y + 24, { r: p.splash * 1.12, age: 0, dur: 0.46, layer: 'front', seed: Math.round(p.x) });
         AU.playThrottled('nova', 110);
+      } else if (kind === 'cabbage') {
+        const ringR = p.splash * (p.big ? 1.08 : 1);
+        addEffect(run, 'sparkleRing', p.x, p.y + 24, {
+          r: ringR, age: 0, dur: p.big ? 0.46 : 0.38, layer: 'front',
+          color: p.big ? 'rgba(255,215,115,.96)' : 'rgba(170,225,100,.93)',
+          dot: p.big ? 'rgba(255,246,178,.96)' : 'rgba(228,255,177,.95)',
+          seed: Math.round(p.x + p.y)
+        });
+        if (p.big) {
+          addEffect(run, 'sparkleRing', p.x, p.y + 24, {
+            r: ringR * 0.58, age: 0, dur: 0.3, layer: 'front',
+            color: 'rgba(255,248,210,.95)', dot: 'rgba(255,255,221,.95)', seed: Math.round(p.x)
+          });
+        }
+        AU.playThrottled('nova', 130);
       } else if (p.splash >= 20) {
         addEffect(run, 'sparkleRing', p.x, p.y + 24, {
           r: p.splash, age: 0, dur: 0.36, layer: 'front',
@@ -1134,13 +1275,14 @@
           dot: 'rgba(255,205,107,.95)', seed: Math.round(p.x + p.y)
         });
       }
-      spawnBurst(run, p.x, p.y, kind === 'melon' ? ['#a5e7f1', '#e1fbff', '#77c8dd'] : ['#ffd27a', '#ff9c52', '#fff0b4'], 7, { speed: 85, gravity: 90, size: 3.2, life: 0.36 });
+      spawnBurst(run, p.x, p.y, kind === 'melon' ? ['#a5e7f1', '#e1fbff', '#77c8dd'] : (kind === 'cabbage' ? ['#b8e77f', '#83c76a', '#e6f8b0', '#fff2b6'] : ['#ffd27a', '#ff9c52', '#fff0b4']), 7, { speed: 85, gravity: 90, size: 3.2, life: 0.36 });
     } else {
       if (main) {
         damageEnemy(run, main, p.damage, { source: 'projectile' });
         if (!main.dead) {
           if (p.burnDps > 0) applyBurn(main, p.burnDps, p.burnTime);
           if (p.slowMul < 1) applySlow(main, p.slowMul, p.slowTime);
+          if (p.stunTime > 0) applyStun(main, p.stunTime);
         }
       }
       spawnBurst(run, p.x, p.y, kind === 'ice' ? ['#ddf8ff', '#8dd9ea', '#ffffff'] : (kind === 'fire' ? ['#ffd27a', '#ff8c47'] : ['#e1f7a1', '#a9d66d', '#fff2b6']), 4, { speed: 55, gravity: 60, size: 2.4, life: 0.27 });
@@ -1154,7 +1296,11 @@
       p.age += dt;
       if (p.delay > 0) { p.delay -= dt; continue; }
       const target = p.targetId != null ? findEnemy(run, p.targetId) : null;
-      const activeTarget = target && !target.dead ? target : null;
+      let activeTarget = target && !target.dead ? target : null;
+      if (!activeTarget && p.hero) {
+        const nt = findHeroTarget(run);
+        if (nt) { activeTarget = nt; p.targetId = nt.id; }
+      }
       if (activeTarget) {
         const ap = aimPoint(activeTarget);
         p.lastTx = ap.x; p.lastTy = ap.y;
@@ -1176,7 +1322,7 @@
         p.x += (dx / d) * step;
         p.y += (dy / d) * step;
         p.traveled += step;
-        if (p.kind === 'melon') {
+        if (p.kind === 'melon' || p.kind === 'cabbage') {
           p.arc = Math.sin(clamp(p.traveled / Math.max(1, p.totalDist), 0, 1) * Math.PI);
           p.spin = (p.spin || 0) + dt * 5.5;
         }
@@ -1256,14 +1402,19 @@
         if (!h.moving) h.dir = dir;
         const sx = h.x + (h.moving ? h.dir : dir) * 25;
         const sy = h.y - 53;
-        run.projectiles.push({
-          kind: 'pea', hero: true, x: sx, y: sy,
-          targetId: target.id, lastTx: ap.x, lastTy: ap.y,
-          damage: D.HERO.damage, splash: 0, burnDps: 0, burnTime: 0,
-          slowMul: 1, slowTime: 0, speed: D.HERO.projectileSpeed,
-          angle: Math.atan2(ap.y - sy, ap.x - sx), age: 0, delay: 0, r: 4.4,
-          level: 1, totalDist: dist(sx, sy, ap.x, ap.y), traveled: 0, arc: 0, spin: 0
-        });
+        const triple = Math.random() < (D.HERO.tripleChance || 0);
+        const shots = triple ? (D.HERO.tripleCount || 3) : 1;
+        for (let k = 0; k < shots; k++) {
+          run.projectiles.push({
+            kind: 'pea', hero: true, x: sx, y: sy,
+            targetId: target.id, lastTx: ap.x, lastTy: ap.y,
+            damage: D.HERO.damage, splash: 0, burnDps: 0, burnTime: 0,
+            slowMul: 1, slowTime: 0, speed: D.HERO.projectileSpeed,
+            angle: Math.atan2(ap.y - sy, ap.x - sx), age: 0, delay: k * (D.HERO.tripleDelay || 0.08), r: 4.4,
+            level: 1, totalDist: dist(sx, sy, ap.x, ap.y), traveled: 0, arc: 0, spin: 0
+          });
+        }
+        if (triple) addFloater(run, '三连发！', h.x, h.y - 88, '#fff1a6', 14);
         h.attackCd = D.HERO.interval;
         h.attackAnim = 0.24;
         AU.playThrottled('shoot_hero', 85);
@@ -1321,6 +1472,11 @@
               g.cd = st.guardInterval || 1;
               g.attackT = 1;
               damageEnemy(run, target, st.guardDamage, { source: 'guard' });
+              // 菜问塔三阶连击：每次普通攻击有概率再追加一次普通攻击。
+              if (!target.dead && tower.type === 'bokchoy' && (st.comboChance || 0) > 0 && Math.random() < st.comboChance) {
+                damageEnemy(run, target, st.guardDamage, { source: 'guard' });
+                addFloater(run, '连击！', target.x, target.y - 54, '#ffe9a6', 12);
+              }
             }
             if (st.guardSlam > 0 && g.slamCd <= 0) {
               g.slamCd = st.guardSlamInterval || 3;
@@ -1357,6 +1513,10 @@
   /* ------------------------------------------------------------------ */
 
   function updateBossSpecial(run, boss, dt) {
+    if (boss.type === 'dancer') {
+      updateDancerSpecial(run, boss, dt);
+      return;
+    }
     boss.shockCd -= dt;
     if (boss.shockCd <= 0) {
       boss.shockCd = 8.6;
@@ -1401,18 +1561,42 @@
       const d = Math.max(2, baseD - i * 28);
       spawnEnemy(run, 'imp', boss.route, d, { silent: true, wave: boss.wave });
     }
-    if (boss.wave != null) {
-      const ws = findWaveState(run, boss.wave);
-      if (ws) {
-        ws.total += count;
-        if (boss.wave === run.waveIndex) run.waveTotal = ws.total;
-      }
-    } else {
-      run.waveTotal += count;
-    }
+    addWaveEnemies(run, boss.wave, count);
     addEffect(run, 'sparkleRing', boss.x, boss.y - 6, { r: 88, age: 0, dur: 0.55, layer: 'front', color: 'rgba(202,130,255,.92)', dot: 'rgba(235,199,255,.95)', seed: boss.id });
     AU.play('summon');
     showToast('僵王召唤了小鬼！', 'warn', 2200);
+  }
+
+  function updateDancerSpecial(run, boss, dt) {
+    const cfg = D.ENEMIES.dancer;
+    if (boss.danceT > 0) {
+      boss.danceT = Math.max(0, boss.danceT - dt);
+      return;
+    }
+    // "每走 8 秒"：被拦截、被藤蔓缠住或被眩晕时不计入舞步计时。
+    if (boss.rootT > 0 || boss.blocker || boss.stunT > 0) return;
+    if (boss.danceCd == null) boss.danceCd = cfg.danceInterval || 8;
+    boss.danceCd -= dt;
+    if (boss.danceCd <= 0.00001) {
+      boss.danceCd = cfg.danceInterval || 8;
+      boss.danceT = cfg.dancePause || 1.0;
+      summonDancerMinions(run, boss, cfg.danceSummonCount || 4);
+    }
+  }
+
+  function summonDancerMinions(run, boss, count) {
+    const cfg = D.ENEMIES.dancer;
+    const types = cfg.summonTypes || [];
+    const baseD = Math.max(4, boss.d - 30);
+    for (let i = 0; i < count; i++) {
+      const type = types[Math.floor(Math.random() * types.length)] || 'basic';
+      spawnEnemy(run, type, boss.route, Math.max(2, baseD - i * 22), { silent: true, wave: boss.wave });
+    }
+    addWaveEnemies(run, boss.wave, count);
+    addEffect(run, 'sparkleRing', boss.x, boss.y - 8, { r: 96, age: 0, dur: 0.62, layer: 'front', color: 'rgba(234,144,255,.95)', dot: 'rgba(255,224,255,.96)', seed: boss.id });
+    addFloater(run, '摇人！', boss.x, boss.y - 146, '#f5cdff', 20);
+    AU.play('summon');
+    showToast('舞王僵尸停下舞步，召来了四只僵尸！', 'warn', 2200);
   }
 
   function updateEnemies(run, dt) {
@@ -1444,6 +1628,7 @@
       if (e.vineT <= 0) e.vineDps = 0;
       if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) { e.slowT = 0; e.slowMul = 1; } }
       if (e.rootT > 0) { e.rootT -= dt; if (e.rootT <= 0) e.rootT = 0; }
+      if (e.stunT > 0) e.stunT = Math.max(0, e.stunT - dt);
       if (e.hitT > 0) e.hitT = Math.max(0, e.hitT - dt);
       if (e.meleeCd > 0) e.meleeCd -= dt;
 
@@ -1451,6 +1636,7 @@
         updateBossSpecial(run, e, dt);
         if (e.dead) continue;
       }
+      if (e.stunT > 0) continue;
 
       if (e.blocker) {
         const owner = blockerOwner(run, e.blocker);
@@ -1466,6 +1652,7 @@
       }
       if (e.dead) continue;
       if (e.rootT > 0) continue;
+      if (e.type === 'dancer' && e.danceT > 0) continue;
       const speedMul = e.slowT > 0 ? e.slowMul : 1;
       e.d += cfg.speed * speedMul * dt;
       const total = D.PATHS[e.route].total;
@@ -1565,7 +1752,7 @@
         const dx = e.x - x, dy = e.y - y;
         if (dx * dx + dy * dy <= r2) {
           caught++;
-          const root = e.type === 'boss' ? def.bossRootTime : def.rootTime;
+          const root = (D.ENEMIES[e.type] || {}).boss ? def.bossRootTime : def.rootTime;
           e.rootT = Math.max(e.rootT, root);
           e.vineT = Math.max(e.vineT, def.rootTime);
           e.vineDps = Math.max(e.vineDps, def.dps);
@@ -1592,7 +1779,7 @@
       const en = run.enemies[i];
       if (en.dead) continue;
       if (Math.hypot(en.x - e.x, en.y - e.y) <= R + 12) {
-        const raw = (e.damage || 260) * (en.type === 'boss' ? (e.bossMul || 1) : 1);
+        const raw = (e.damage || 260) * ((D.ENEMIES[en.type] || {}).boss ? (e.bossMul || 1) : 1);
         damageEnemy(run, en, raw, { source: 'cherry' });
       }
     }
@@ -1684,7 +1871,7 @@
     const run = State.run;
     if (!run || run.phase !== 'wave') return false;
     if (run.waveIndex >= WAVE_TOTAL - 1) {
-      showToast(isWaveSpawnDone(run) ? '最后一波的僵尸已经全部出场；击退它们就能守住古树。' : '最后一波还没全部出场，先顶住眼前的进攻。', 'info', 1900);
+      showToast(isWaveSpawnDone(run) ? '最后一波的僵尸已经全部出场；击退它们就能守住' + (D.MAP_META.homeWord || '古树') + '。' : '最后一波还没全部出场，先顶住眼前的进攻。', 'info', 1900);
       AU.play('error');
       return false;
     }
@@ -1756,10 +1943,13 @@
       if (!wave) continue;
       addGold(run, wave.bonus, { earned: true, floater: false, coinParticles: false, coinSound: false });
       showToast('第 ' + (ws.index + 1) + ' 波已清空 · 清波奖励 +' + wave.bonus + ' 金币', 'success', 2200);
-      addEffect(run, 'sparkleRing', D.CORE.x + 12, 352, {
-        r: 86, age: 0, dur: 0.7, layer: 'front',
-        color: 'rgba(255,225,133,.86)', dot: 'rgba(255,236,153,.92)', seed: ws.index
-      });
+      const homes = D.HOMES || [D.CORE];
+      for (let hi = 0; hi < homes.length; hi++) {
+        addEffect(run, 'sparkleRing', homes[hi].x + 12, homes[hi].y - 30, {
+          r: 86, age: 0, dur: 0.7, layer: 'front',
+          color: 'rgba(255,225,133,.86)', dot: 'rgba(255,236,153,.92)', seed: ws.index + hi
+        });
+      }
       run.shake = Math.max(run.shake, 0.14);
     }
     if (!any) return false;
@@ -1853,6 +2043,7 @@
       btnPause: 'btn-pause',
       btnMenu: 'btn-menu',
       bossBar: 'boss-bar',
+      bossName: 'boss-name',
       bossHpText: 'boss-hp-text',
       bossFill: 'boss-fill',
       toasts: 'toasts',
@@ -1876,7 +2067,10 @@
       waveBtnSub: 'wave-btn-sub',
       modalLayer: 'modal-layer',
       modalBackdrop: 'modal-backdrop',
-      modalCard: 'modal-card'
+      modalCard: 'modal-card',
+      btnLevels: 'btn-levels',
+      startMain: 'start-main',
+      menuPillWaves: 'menu-pill-waves'
     };
     Object.keys(map).forEach(function (k) { UI[k] = $(map[k]); });
     State.ctx = UI.stage.getContext('2d');
@@ -1923,10 +2117,11 @@
 
   function showWaveBanner(num, name, isBoss, sub) {
     if (!UI.waveBanner) return;
+    const meta = D.MAP_META;
     UI.waveBanner.innerHTML =
       '<div class="banner-kicker">' + (isBoss ? 'FINAL WAVE' : 'WAVE ' + pad2(num)) + '</div>' +
       '<div class="banner-title">' + name + '</div>' +
-      '<div class="banner-sub">' + (sub || (isBoss ? '击倒僵王机甲，守住生命古树' : '守住这一波，别让它们碰到古树')) + '</div>';
+      '<div class="banner-sub">' + (sub || (isBoss ? '击倒' + meta.bossName + '，守住' + (meta.homeWord || '古树') : '守住这一波，别让它们碰到' + (meta.homeWord || '古树'))) + '</div>';
     UI.waveBanner.classList.remove('is-show', 'is-boss');
     void UI.waveBanner.offsetWidth;
     UI.waveBanner.classList.add('is-show');
@@ -2035,9 +2230,11 @@
       pea: '便宜稳定的远程主力；连射路线爆发高，烈焰路线附带灼烧与溅射。',
       snow: '减速控场；寒冰菇路线周期新星，冰瓜路线远程范围减速。',
       sun: '定期产出金币；黄金路线滚经济，灼日路线兼顾输出与灼烧。',
-      nut: '派出三名橡果士兵主动拦截地面僵尸。点击坚果塔的「设置集结点」，可在射程内的道路上自由移动整支小队。'
+      nut: '派出三名橡果士兵主动拦截地面僵尸。点击坚果塔的「设置集结点」，可在射程内的道路上自由移动整支小队。',
+      bokchoy: '金穗农庄独占的场景塔：三名菜问士兵主动拦路，可升级两次；三阶每次普攻有 40% 概率追加一记连击。',
+      cabbage: '金穗农庄独占的远程场景塔：抛出的卷心菜会溅射整片尸群；三阶有 20% 概率扔出巨型卷心菜，造成 100 伤害并眩晕 1 秒。'
     };
-    const plantCards = D.TOWER_ORDER.map(function (type) {
+    const plantCards = D.TOWER_ORDER.concat(['bokchoy', 'cabbage']).map(function (type) {
       const def = D.TOWERS[type];
       return '<div class="help-plant"><canvas data-icon="tower:' + type + ':base:1" data-size="46" width="46" height="46"></canvas>' +
         '<div><b>' + def.name + ' · ' + def.role + '</b><small>' + plantNotes[type] + '</small></div></div>';
@@ -2049,22 +2246,22 @@
     return '<div class="modal-kicker">FIELD GUIDE</div>' +
       '<h2 class="modal-title">守卫者手册</h2>' +
       '<div class="modal-body">' +
-      '<p class="help-intro">僵王带着他的腐化军团，正沿着四条古道逼近生命古树。你是绿荫王国最后的守卫者：把植物种上藤蔓高塔，用阿豆游走补位，守住这一小片春天。</p>' +
+      '<p class="help-intro">僵王与舞王带着腐化军团，沿着晨露小径的四条古道和金穗农庄的田垄逼近。你是绿荫王国最后的守卫者：把植物种上高塔，用阿豆游走补位，守住生命古树与两座农舍。</p>' +
       '<div class="help-section-title">60 秒上手</div>' +
       '<div class="help-steps">' +
       '<div class="help-step"><span class="help-num">1</span><div><b>在高塔上种下植物。</b> 点击路边发光的塔位，选一株植物站上塔顶；金币不够时先种向日葵。</div></div>' +
       '<div class="help-step"><span class="help-num">2</span><div><b>选择进化路线。</b> 点击已种下的植物，看图标、名字和价格选择分支；详细数值在游戏外的植物图鉴里。</div></div>' +
       '<div class="help-step"><span class="help-num">3</span><div><b>移动阿豆，释放技能。</b> 点击空地移动；按 Q 或 E 后点击地图释放藤蔓缠绕或樱桃轰炸。</div></div>' +
-      '<div class="help-step"><span class="help-num">4</span><div><b>守住古树。</b> 撑过 10 波僵尸并击倒僵王机甲。每漏过一只僵尸都会扣除生命，归零即失败。</div></div>' +
+      '<div class="help-step"><span class="help-num">4</span><div><b>守住终点。</b> 晨露小径 10 波迎战僵王机甲；金穗农庄 12 波迎战舞王僵尸。每漏过一只僵尸都会扣除生命，归零即失败。</div></div>' +
       '</div>' +
-      '<div class="help-section-title">四位植物伙伴</div>' +
+      '<div class="help-section-title">植物与场景塔伙伴</div>' +
       '<div class="help-grid">' + plantCards + '</div>' +
       '<div class="help-section-title">阿豆与两个主动技能</div>' +
       '<div class="help-keys">' +
-      '<div class="help-key-row"><span class="key-cap">阿豆</span><span>豌豆游侠。自动向范围内的僵尸吐豌豆，靠近时自动拦截一只；成功拦截时优先攻击面前这只。倒下 12 秒后在古树旁重生。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">阿豆</span><span>豌豆游侠，生命 150。自动向范围内的僵尸吐豌豆，每次攻击有 25% 概率连续射出 3 颗豌豆；靠近时自动拦截一只并优先攻击它。倒下 12 秒后在起点重生。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">Q</span><span>藤蔓缠绕：定身并持续伤害区域内地面僵尸 2.2 秒（对气球无效），冷却 18 秒。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">E</span><span>樱桃轰炸：延迟 0.5 秒后大范围爆炸，对僵王有额外伤害，冷却 36 秒。</span></div>' +
-      '<div class="help-key-row"><span class="key-cap">兵营</span><span>点击坚果塔 →「设置集结点」→ 点击射程内的道路。三人小队会跑向新岗位，每人主动拦截附近一只僵尸。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">兵营</span><span>点击坚果塔或菜问塔 →「设置集结点」→ 点击射程内的道路。三名士兵会跑向新岗位，每人主动拦截附近一只僵尸。坚果与菜问士兵倒下后统一 8 秒复活。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">叫波</span><span>只有第一波之前有 15 秒准备。之后每波僵尸全部出场时，右下角按钮会亮起「提前叫波」：不必清完就能叫下一波，未消灭的僵尸和下一波叠加。最后一只出场后 15 秒内，每提前 1 秒 +2 金币（立即叫波最多 +30）；奖励窗倒计时结束还没叫波，下一波会自动开始，不给奖励。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">空</span><span>点击空白地面：移动阿豆，同时关闭植物面板；右键：取消技能瞄准、集结点选择或关闭面板。</span></div>' +
       '</div>' +
@@ -2073,6 +2270,8 @@
       '<div class="help-keys" style="margin-top:7px;">' +
       '<div class="help-key-row"><span class="key-cap">气球</span><span>打到一半生命后气球会破裂并落地，之后可被卫兵、阿豆或藤蔓拦截。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">僵王</span><span>会召唤小鬼，并周期性释放震荡波震晕附近的阿豆与卫兵。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">史莱姆</span><span>200 生命；倒下后分裂成两只小史莱姆。小史莱姆生命 100、攻击翻倍、速度 80，漏过扣 1 生命、击杀给 8 金币。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">舞王</span><span>金穗农庄最终首领，5200 生命、无护甲。每走 8 秒会停下 1 秒，随机召唤 4 只普通 / 路障 / 疾跑 / 铁桶 / 气球 / 橄榄球 / 史莱姆僵尸。</span></div>' +
       '</div>' +
       '<div class="help-section-title">操作</div>' +
       '<div class="help-keys">' +
@@ -2083,7 +2282,7 @@
       '<div class="help-key-row"><kbd>P</kbd><kbd>Esc</kbd><span>暂停；Esc 也会先取消瞄准或关闭植物面板</span></div>' +
       '<div class="help-key-row"><kbd>M</kbd><span>开关音效与音乐</span></div>' +
       '</div>' +
-      '<div class="help-note">小提示：本版向日葵产金再减半，把金币集中给两三座核心塔；坚果小队请移到路口或僵尸拐弯处。想多拿金币，就等本波僵尸全部出场后尽早提前叫波。完整数值与全部分支说明见主菜单的 <a href="图鉴.html" target="_blank" rel="noopener">植物图鉴</a>。</div>' +
+      '<div class="help-note">小提示：金穗农庄只有 12 个可建塔位，开局就自带菜问塔与卷心菜投手塔，两座场景塔可各升级两次。卷心菜投手塔的溅射和眩晕专克史莱姆尸潮；舞王停下跳舞时正是集火时机。完整数值与全部分支说明见主菜单的 <a href="图鉴.html" target="_blank" rel="noopener">植物图鉴</a>。</div>' +
       '</div>' +
       '<div class="modal-actions"><button type="button" class="modal-btn modal-btn-primary" data-action="close" data-autofocus>知道了，去守卫</button></div>';
   }
@@ -2093,6 +2292,60 @@
       kind: 'help', className: 'modal-wide', dismissible: true, closable: true,
       actions: { close: closeModal }
     });
+  }
+
+  function levelCard(levelId) {
+    return D.LEVEL_CARDS.find(function (c) { return c.id === levelId; }) || D.LEVEL_CARDS[0];
+  }
+
+  function openLevelSelectModal() {
+    const current = State.difficulty ? D.DIFFICULTIES[State.difficulty] : D.DIFFICULTIES.normal;
+    const cards = D.LEVEL_CARDS.map(function (c) {
+      const active = c.id === State.level;
+      const thumb = c.id === 'farm' ? 'screenshots/final/13-farm-gameplay.png' : 'screenshots/final/02-gameplay.png';
+      const meta = c.totalWaves + ' 波 · ' + c.buildable + ' 塔位' + (c.scene ? ' · ' + c.scene + ' 座场景塔' : '') + ' · ' + (c.id === 'farm' ? '舞王僵尸' : '僵王机甲');
+      return '<button type="button" class="level-card' + (active ? ' is-current' : '') + (c.id === 'farm' ? ' level-card-farm' : '') + '" data-level="' + c.id + '">' +
+        '<span class="level-card-thumb" style="background-image:url(\'' + thumb + '\')">' +
+          '<span class="level-card-chapter">' + c.chapter + '</span>' +
+          (c.id === 'farm' ? '<span class="level-card-new">新关卡</span>' : '') +
+        '</span>' +
+        '<span class="level-card-copy">' +
+          '<span class="level-card-top"><strong>' + c.name + '</strong><em>' + c.tag + '</em></span>' +
+          '<span class="level-card-sub">' + c.subtitle + '</span>' +
+          '<span class="level-card-meta">' + meta + '</span>' +
+          '<span class="level-card-go">' + (active ? '当前关卡 · 点击进入' : '进入此关 ›') + '</span>' +
+        '</span></button>';
+    }).join('');
+    openModal(
+      '<div class="modal-kicker">SELECT STAGE</div>' +
+      '<h2 class="modal-title">选择关卡</h2>' +
+      '<p class="level-modal-lead">当前难度：<b>' + current.label + '</b>。点击关卡卡片会直接开始新的一局；若已有未完成进度，会先请你确认。</p>' +
+      '<div class="level-select-grid">' + cards + '</div>',
+      { kind: 'levels', className: 'modal-wide level-modal', dismissible: true, closable: true }
+    );
+  }
+
+  function startLevel(levelId) {
+    const lid = D.LEVEL_ORDER.indexOf(levelId) >= 0 ? levelId : State.level;
+    if (validPendingSave(State.pendingSave)) {
+      const snap = State.pendingSave.snapshot;
+      const pendingCard = levelCard(snap.levelId || 'forest');
+      const targetCard = levelCard(lid);
+      const diff = D.DIFFICULTIES[snap.difficulty];
+      openConfirmModal({
+        kicker: '开始新局', title: '要开始新的一局吗？',
+        text: '你有一局尚未完成的守卫（' + pendingCard.chapter + ' ' + pendingCard.name + ' · ' + diff.label + ' · 第 ' +
+          Math.min((snap.waveIndex || 0) + 1, pendingCard.totalWaves) + ' 波）。开始「' + targetCard.name +
+          '」会覆盖那一次的进度。',
+        actions: [
+          { label: '继续上次', cls: 'modal-btn-primary', autofocus: true, onClick: function () { closeModal(); continueRun(); } },
+          { label: '开始新局', cls: 'modal-btn-danger', onClick: function () { closeModal(); beginNewRun(State.difficulty, lid); } },
+          { label: '取消', onClick: closeModal }
+        ]
+      });
+    } else {
+      beginNewRun(State.difficulty, lid);
+    }
   }
 
   function openPauseModal() {
@@ -2106,7 +2359,7 @@
     const body = '<div class="modal-kicker">PAUSED</div>' +
       '<h2 class="modal-title">稍作休整</h2>' +
       '<div class="modal-body">' +
-      '<p style="margin:0 0 4px;">生命古树会等你回来。当前进度已经自动保存。</p>' +
+      '<p style="margin:0 0 4px;">' + (D.MAP_META.homeWord || '古树') + '会等你回来。当前进度已经自动保存。</p>' +
       '<div class="pause-stats">' +
       '<div><small>当前波次</small><strong>第 ' + Math.min(run.waveIndex + 1, WAVE_TOTAL) + ' / ' + WAVE_TOTAL + ' 波</strong></div>' +
       '<div><small>生命 / 金币</small><strong>' + run.lives + ' / ' + run.gold + '</strong></div>' +
@@ -2125,7 +2378,7 @@
           const d = run.difficulty;
           openConfirmModal({
             kicker: '重新开始', title: '重新开始这一局？',
-            text: '当前进度会被新的一局覆盖。生命古树会记得你的选择。',
+            text: '当前进度会被新的一局覆盖。' + String(D.MAP_META.bossName || '首领') + '可不会手下留情。',
             actions: [
               { label: '再想想', onClick: closeModal },
               { label: '重新开始', cls: 'modal-btn-danger', onClick: function () { closeModal(); beginNewRun(d); } }
@@ -2169,8 +2422,9 @@
       lives: run.lives, maxLives: diff.lives, kills: run.kills,
       elapsed: run.elapsed, goldEarned: run.goldEarned, difficulty: run.difficulty
     };
-    const rec = State.records[run.difficulty] || defaultRecord();
-    State.records[run.difficulty] = rec;
+    const rkey = recordKey(run.difficulty, run.levelId);
+    const rec = State.records[rkey] || defaultRecord();
+    State.records[rkey] = rec;
     rec.bestWave = Math.max(rec.bestWave || 0, waveReached);
     if (victory) {
       rec.wins = (rec.wins || 0) + 1;
@@ -2205,10 +2459,16 @@
     }).join('');
     let sub, tip;
     if (win) {
-      sub = '僵潮退去，生命古树重新亮起了温暖的光。阿豆和植物伙伴们把春天守住了。';
-      tip = '通关小贴士：试试更高难度，或者换一条植物进化路线再来一局——同样的十波僵潮，会有完全不同的解法。';
+      sub = run.levelId === 'farm'
+        ? '舞王的音乐停了，风车重新转动。阿豆和植物伙伴们把金穗农庄守住了。'
+        : '僵潮退去，生命古树重新亮起了温暖的光。阿豆和植物伙伴们把春天守住了。';
+      tip = run.levelId === 'farm'
+        ? '通关小贴士：卷心菜投手塔的溅射与眩晕最适合对付成群的史莱姆；试着调整场景塔升级顺序，再挑战更高难度。'
+        : '通关小贴士：试试更高难度，或者换一条植物进化路线再来一局——同样的十波僵潮，会有完全不同的解法。';
     } else {
-      sub = '生命古树暂时黯淡了，但种子还在。整理一下防线，这一局的经验会留到下一局。';
+      sub = run.levelId === 'farm'
+        ? '风车暂时停转了，但田里的新苗还在。整理一下防线，这一局的经验会留到下一局。'
+        : '生命古树暂时黯淡了，但种子还在。整理一下防线，这一局的经验会留到下一局。';
       if (res.waveReached <= 4) tip = '小提示：先在后排多种向日葵积累金币，再在关键路口放上寒冰射手和坚果卫兵。早点使用藤蔓缠绕，别让快僵尸漏过去。';
       else if (res.waveReached <= 8) tip = '小提示：升级不必平均——把金币集中到两三条核心路线的终极形态上，通常比到处种一级植物更有效。';
       else tip = '小提示：僵王释放震荡波前让阿豆离它远一点；用藤蔓拖住漏网的小鬼，樱桃留给扎堆的僵尸或首领。';
@@ -2231,7 +2491,7 @@
     openModal(html, {
       kind: 'result', className: 'result-card', dismissible: false, closable: false,
       actions: {
-        again: function () { closeModal(); beginNewRun(run.difficulty); },
+        again: function () { closeModal(); beginNewRun(run.difficulty, run.levelId); },
         camp: function () { closeModal(); returnToCamp(); }
       }
     });
@@ -2254,7 +2514,7 @@
 
   function updateMenuRecord() {
     if (!UI.menuRecord) return;
-    const rec = State.records[State.difficulty] || defaultRecord();
+    const rec = currentRecord();
     let text = '尚未出征';
     if (rec.wins > 0) text = '最佳战绩：已通关 ' + '★'.repeat(rec.bestStars || 1) + '☆'.repeat(Math.max(0, 3 - (rec.bestStars || 1)));
     else if (rec.bestWave > 0) text = '最佳战绩：抵达第 ' + rec.bestWave + ' 波';
@@ -2269,8 +2529,9 @@
     }
     const snap = State.pendingSave.snapshot;
     const diff = D.DIFFICULTIES[snap.difficulty];
-    const wave = Math.min((snap.waveIndex || 0) + 1, WAVE_TOTAL);
-    UI.continueSub.textContent = diff.label + ' · 第 ' + wave + ' 波 · ' + fmtTime(snap.elapsed || 0);
+    const card = D.LEVEL_CARDS.find(function (c) { return c.id === (snap.levelId || 'forest'); }) || D.LEVEL_CARDS[0];
+    const wave = Math.min((snap.waveIndex || 0) + 1, card.totalWaves);
+    UI.continueSub.textContent = card.chapter + ' ' + card.name + ' · ' + diff.label + ' · 第 ' + wave + ' 波 · ' + fmtTime(snap.elapsed || 0);
     UI.btnContinue.classList.remove('hidden');
   }
 
@@ -2298,6 +2559,10 @@
   }
 
   function refreshMenu() {
+    const card = levelCard(State.level);
+    if (UI.startMain) UI.startMain.textContent = '开始守卫 · ' + card.name;
+    if (UI.menuPillWaves) UI.menuPillWaves.textContent = card.totalWaves + ' 波 + ' + (card.id === 'farm' ? '舞王' : '僵王');
+    if (UI.btnLevels) UI.btnLevels.title = '当前关卡：' + card.chapter + ' ' + card.name + '（点击选择关卡）';
     renderDifficulty();
     updateContinueButton();
     updateSoundUI();
@@ -2326,14 +2591,17 @@
     updateSoundUI();
   }
 
-  function beginNewRun(difficultyId) {
+  function beginNewRun(difficultyId, levelId) {
     const id = D.DIFFICULTIES[difficultyId] ? difficultyId : State.difficulty;
+    const lid = D.LEVEL_ORDER.indexOf(levelId) >= 0 ? levelId : State.level;
     AU.unlock();
     if (State.modal) closeModal();
     closePopover();
     hideHoverTip();
+    applyLevel(lid);
     State.difficulty = id;
     State.settings.difficulty = id;
+    State.settings.level = State.level;
     saveSettings();
     State.run = makeRun(id);
     State.mode = 'game';
@@ -2442,7 +2710,7 @@
     } else if (run.phase === 'wave') {
       const hs = waveHudStats(run);
       fill = clamp(hs.resolved / Math.max(1, hs.total), 0, 1);
-      sub = (hs.active > 1 ? '场上 ' + hs.active + ' 波 · ' : '') + '剩余 ' + Math.max(0, hs.total - hs.resolved) + ' 只僵尸' + (findBoss(run) ? ' · 僵王在场' : '');
+      sub = (hs.active > 1 ? '场上 ' + hs.active + ' 波 · ' : '') + '剩余 ' + Math.max(0, hs.total - hs.resolved) + ' 只僵尸' + (findBoss(run) ? ' · ' + D.ENEMIES[findBoss(run).type].name + '在场' : '');
     } else {
       fill = 1;
       sub = run.phase === 'victory' ? '绿荫长存' : '防线失守';
@@ -2454,6 +2722,7 @@
     if (boss) {
       setClass(UI.bossBar, 'hidden', false);
       setClass(UI.hudLayer, 'boss-active', true);
+      setText(UI.bossName, D.ENEMIES[boss.type].name);
       setWidth(UI.bossFill, boss.hp / boss.maxHp * 100);
       setText(UI.bossHpText, Math.max(0, Math.ceil(boss.hp)) + ' / ' + boss.maxHp);
     } else {
@@ -2503,7 +2772,7 @@
       } else if (allSpawned) {
         setText(UI.waveBtnKicker, '最终决战');
         setText(UI.waveBtnMain, '第 ' + (idx + 1) + ' 波 · ' + wave.name);
-        setText(UI.waveBtnSub, '全部出场 · 击退僵王即过关');
+        setText(UI.waveBtnSub, '全部出场 · 击退' + D.MAP_META.bossName + '即过关');
       } else {
         setText(UI.waveBtnKicker, idx === WAVE_TOTAL - 1 ? '最终决战' : '波次进行中');
         setText(UI.waveBtnMain, '第 ' + (idx + 1) + ' 波 · ' + wave.name);
@@ -2527,7 +2796,7 @@
           ' · 奖励窗倒计时结束将自动开始下一波' +
           ' · ' + comp;
       } else if (allSpawned) {
-        waveTitle = '最后一波的僵尸已经全部出场；击退它们就能守住古树。';
+        waveTitle = '最后一波的僵尸已经全部出场；击退它们就能守住' + (D.MAP_META.homeWord || '古树') + '。';
       } else {
         waveTitle = '本波还有 ' + Math.max(0, run.waveSpawns.length - run.waveSpawnIdx) + ' 只僵尸未出场；全部出场后即可提前叫下一波，并按提前时间获得金币。';
       }
@@ -2601,6 +2870,13 @@
     return out + '</span>';
   }
 
+  function popShovelIcon() {
+    return '<svg class="pop-sell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M2 22v-5l5-5 5 5-5 5z" fill="currentColor"/>' +
+      '<path d="M9.5 14.5 16 8M17 2l5 5M14.5 4.5l5 5"/>' +
+    '</svg>';
+  }
+
   function popBuildHTML(run, slotIndex) {
     const options = buildOptionsForSlot(slotIndex);
     State.popOptions = options;
@@ -2617,8 +2893,7 @@
     });
     return '<div class="pop-head"><span class="pop-title">选择植物</span><span class="pop-sub">' + (slotIndex + 1) + ' 号塔位</span>' +
       '<button type="button" class="pop-close" data-pop-action="close" aria-label="关闭">×</button></div>' +
-      '<div class="pop-cards">' + cards + '</div>' +
-      '<div class="pop-footer"><span class="pop-footer-note">当前金币 ' + run.gold + '</span></div>';
+      '<div class="pop-cards">' + cards + '</div>';
   }
 
   function popTowerHTML(run, tower) {
@@ -2630,6 +2905,7 @@
     State.popSelected = 0;
     const refund = Math.floor(tower.spent * 0.7);
     const head = '<div class="pop-head"><span class="pop-title">' + st.name + '</span>' + popLevelPips(tower.level) +
+      (tower.fixed ? '<span class="pop-sub">场景塔</span>' : '') +
       '<button type="button" class="pop-close" data-pop-action="close" aria-label="关闭">×</button></div>';
     let mid = '';
     if (options.length) {
@@ -2647,16 +2923,17 @@
         '<div><div class="pop-max-main">已达最高形态</div></div></div>';
     }
     let rallyRow = '';
-    if (tower.type === 'nut') {
+    if (isSquadTower(tower.type)) {
       const guards = tower.guards || [];
       let alive = 0;
       for (let i = 0; i < guards.length; i++) if (!guards[i].dead) alive++;
-      rallyRow = '<div class="pop-rally-row"><span class="pop-rally-note">小队 <b>' + alive + '/3</b> 在岗 · 可把集结点移到射程内的任意道路上</span>' +
+      rallyRow = '<div class="pop-rally-row"><span class="pop-rally-note">小队 <b>' + alive + '/3</b> 在岗 · 集结点可放射程内道路</span>' +
         '<button type="button" class="pop-rally-btn" data-pop-action="rally">设置集结点</button></div>';
     }
+    if (tower.fixed) return head + mid + rallyRow;
     return head + mid + rallyRow +
-      '<div class="pop-footer"><span class="pop-footer-note">已投入 ' + tower.spent + ' 金币 · 铲除返还 ' + refund + '</span>' +
-      '<button type="button" class="pop-sell" data-pop-action="sell">铲除 +' + refund + '</button></div>';
+      '<div class="pop-footer pop-footer-actions">' +
+      '<button type="button" class="pop-sell" data-pop-action="sell" title="铲除并返还 ' + refund + ' 金币">' + popShovelIcon() + '<span>铲除 +' + refund + '</span></button></div>';
   }
 
   function renderPopover() {
@@ -2667,6 +2944,7 @@
     let html;
     if (tower) html = popTowerHTML(run, tower);
     else html = popBuildHTML(run, slotIndex);
+    UI.popover.classList.toggle('is-tower', !!tower);
     UI.popover.innerHTML = html;
     UI.popover.classList.remove('hidden');
     paintIconCanvases(UI.popover);
@@ -2742,8 +3020,12 @@
     if (!ok) { AU.play('error'); showToast('现在还不能这么做。', 'error', 1500); return; }
     run.preview = null;
     State.popSelected = 0;
-    renderPopover();
-    if (viaKeyboard) {
+    if (opt.kind === 'upgrade') {
+      closePopover();
+    } else {
+      renderPopover();
+    }
+    if (viaKeyboard && opt.kind === 'build') {
       const first = UI.popover.querySelector('[data-opt="0"]');
       if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
     }
@@ -2762,7 +3044,7 @@
       showToast('阿豆正在重整旗鼓，还需 ' + Math.max(0, Math.ceil(h.respawnT)) + ' 秒。', 'info', 1600);
       return;
     }
-    if (x < 178 && y > 248 && y < 548) x = 178;
+    if (D.currentLevelId() === 'forest' && x < 178 && y > 248 && y < 548) x = 178;
     x = clamp(x, 34, W - 34);
     y = clamp(y, 96, 598);
     releaseBlocker(run, 'hero');
@@ -2802,7 +3084,7 @@
 
   function startRallying(tower) {
     const run = State.run;
-    if (!run || !tower || tower.type !== 'nut') return;
+    if (!run || !tower || !isSquadTower(tower.type)) return;
     run.targeting = null;
     run.rallying = tower.id;
     closePopover();
@@ -3161,7 +3443,7 @@
           const gy = g.y + 2;
           items.push({
             y: gy, draw: function () {
-              A.drawGuard(ctx, tower.type, tower.branch || null, tower.level, g.x, g.y, et, -1, { attackT: g.attackT, phase: g.phase });
+              A.drawGuard(ctx, tower.type, tower.branch || null, tower.level, g.x, g.y, et, g.dir || -1, { attackT: g.attackT, phase: g.phase });
               if (g.hp < g.maxHp - 0.5) drawMiniBar(ctx, g.x - 11, g.y - (59 + tower.level * 2), 22, 3.8, g.hp / g.maxHp, '#99d35e');
               if (g.hitT > 0.08) {
                 ctx.save(); ctx.globalAlpha = 0.65;
@@ -3194,13 +3476,19 @@
       const ex = e.x + (e.hitT > 0 ? Math.sin(et * 80 + e.id) * 1.4 : 0);
       let walk = 1;
       if (e.rootT > 0) walk = 0.08;
+      else if (e.stunT > 0) walk = 0.05;
+      else if (e.type === 'dancer' && e.danceT > 0) walk = 0.08;
       else if (e.blocker) walk = 0.22;
       else if (e.slowT > 0) walk = 0.55;
       items.push({
         y: e.y + 1, draw: function () {
-          A.drawEnemy(ctx, e.type, ex, e.y, et, { walk: walk, phase: e.phase, air: !!e.air });
-          if (e.hp < e.maxHp - 0.5 && e.type !== 'boss') {
-            const bw = e.type === 'imp' ? 17 : (e.type === 'allstar' || e.type === 'bucket' ? 25 : 21);
+          A.drawEnemy(ctx, e.type, ex, e.y, et, {
+            walk: walk, phase: e.phase, air: !!e.air,
+            dance: e.type === 'dancer' && e.danceT > 0,
+            stun: e.stunT > 0
+          });
+          if (e.hp < e.maxHp - 0.5 && !cfg.boss) {
+            const bw = e.type === 'imp' || e.type === 'slimelet' ? 17 : (e.type === 'allstar' || e.type === 'bucket' ? 25 : (e.type === 'slime' ? 27 : 21));
             const barTop = (e.type === 'balloon' && !e.air) ? 58 : cfg.top;
             drawMiniBar(ctx, ex - bw / 2, e.y - barTop - 5, bw, 4, e.hp / e.maxHp, '#ef8a55');
           }
@@ -3212,8 +3500,30 @@
           }
           if (e.rootT > 0) {
             const artTop = (e.type === 'balloon' && !e.air) ? 58 : cfg.top;
-            const top = e.type === 'boss' ? 76 : Math.min(42, artTop * 0.62);
+            const top = cfg.boss ? 76 : Math.min(42, artTop * 0.62);
             A.drawVineWrap(ctx, e.x, e.y, top, et, clamp(e.rootT * 1.5 + 0.25, 0.3, 0.95));
+          }
+          if (e.stunT > 0) {
+            const topY = e.y - Math.min(96, cfg.top * 0.82) - 8;
+            ctx.save();
+            ctx.fillStyle = '#ffe79a';
+            ctx.strokeStyle = 'rgba(70,45,18,.9)';
+            ctx.lineWidth = 1.2;
+            for (let si = 0; si < 3; si++) {
+              const a = et * 3.4 + si * TAU / 3;
+              const sx = e.x + Math.cos(a) * 15;
+              const sy = topY + Math.sin(a) * 3.2;
+              ctx.beginPath();
+              for (let k = 0; k < 10; k++) {
+                const rr = k % 2 ? 1.5 : 3.1;
+                const aa = -Math.PI / 2 + k * Math.PI / 5;
+                const px = sx + Math.cos(aa) * rr;
+                const py = sy + Math.sin(aa) * rr;
+                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
           }
           if (e.slowT > 0) {
             ctx.save();
@@ -3326,7 +3636,7 @@
       const s = D.SLOTS[i];
       const occupied = State.run ? !!findTowerBySlot(State.run, i) : false;
       if (occupied) {
-        if (x >= s.x - 36 && x <= s.x + 42 && y >= s.y - 95 && y <= s.y + 25) {
+        if (x >= s.x - 38 && x <= s.x + 44 && y >= s.y - 112 && y <= s.y + 26) {
           const d = Math.hypot(x - s.x, y - (s.y - 30));
           if (d < bestD) { bestD = d; best = i; }
         }
@@ -3361,7 +3671,7 @@
     UI.stage.style.cursor = idx >= 0 ? 'pointer' : 'default';
     if (idx >= 0 && run.selectedSlot !== idx) {
       const tower = findTowerBySlot(run, idx);
-      const text = tower ? getStats(tower).name + ' · 点击升级 / 铲除' : '塔位 · 点击栽下植物';
+      const text = tower ? getStats(tower).name + (tower.fixed ? ' · 场景塔 · 点击升级' : ' · 点击升级 / 铲除') : '塔位 · 点击栽下植物';
       setHoverTip('<b>' + text + '</b>', x, y);
     } else {
       hideHoverTip();
@@ -3507,21 +3817,7 @@
   function onStartClick() {
     AU.unlock();
     AU.play('click');
-    if (validPendingSave(State.pendingSave)) {
-      const snap = State.pendingSave.snapshot;
-      const diff = D.DIFFICULTIES[snap.difficulty];
-      openConfirmModal({
-        kicker: '开始新局', title: '要开始新的一局吗？',
-        text: '你有一局尚未完成的守卫（' + diff.label + ' · 第 ' + Math.min((snap.waveIndex || 0) + 1, WAVE_TOTAL) + ' 波）。开始新局会覆盖那一次的进度。',
-        actions: [
-          { label: '继续上次', cls: 'modal-btn-primary', autofocus: true, onClick: function () { closeModal(); continueRun(); } },
-          { label: '开始新局', cls: 'modal-btn-danger', onClick: function () { closeModal(); beginNewRun(State.difficulty); } },
-          { label: '取消', onClick: closeModal }
-        ]
-      });
-    } else {
-      beginNewRun(State.difficulty);
-    }
+    startLevel(State.level);
   }
 
   function onWaveButtonClick() {
@@ -3543,7 +3839,7 @@
     const rallyBtn = e.target.closest('[data-pop-action="rally"]');
     if (rallyBtn) {
       const tower = findTowerBySlot(run, run.selectedSlot);
-      if (tower && tower.type === 'nut') startRallying(tower);
+      if (tower && isSquadTower(tower.type)) startRallying(tower);
       return;
     }
     const sellBtn = e.target.closest('[data-pop-action="sell"]');
@@ -3569,6 +3865,13 @@
       if (State.modal && State.modal.dismissible !== false) closeModal();
       return;
     }
+    const levelBtn = e.target.closest('[data-level]');
+    if (levelBtn && State.modal && State.modal.kind === 'levels') {
+      const lid = levelBtn.getAttribute('data-level');
+      closeModal();
+      startLevel(lid);
+      return;
+    }
     const actionBtn = e.target.closest('[data-action]');
     if (!actionBtn || !State.modal) return;
     const name = actionBtn.getAttribute('data-action');
@@ -3588,6 +3891,7 @@
       if (b) setDifficulty(b.getAttribute('data-diff'));
     });
     UI.btnStart.addEventListener('click', onStartClick);
+    UI.btnLevels.addEventListener('click', function () { AU.play('click'); openLevelSelectModal(); });
     UI.btnContinue.addEventListener('click', function () { AU.unlock(); AU.play('click'); continueRun(); });
     UI.btnHelp.addEventListener('click', function () { AU.play('click'); openHelpModal(); });
     UI.btnMenuSound.addEventListener('click', function () { toggleSound(); AU.play('click'); });
@@ -3688,6 +3992,8 @@
     if (!State.settings.sound) AU.setEnabled(false);
     loadRecords();
     State.difficulty = State.settings.difficulty;
+    State.level = State.settings.level || 'forest';
+    applyLevel(State.level);
     loadPendingFromStore();
     resizeStage();
     paintIconCanvases(document);
@@ -3700,7 +4006,7 @@
 
     window.__VERDANT_DEBUG__ = {
       state: State,
-      start: function (diff) { beginNewRun(diff || 'normal'); },
+      start: function (diff, levelId) { beginNewRun(diff || 'normal', levelId); },
       build: function (slot, type, free) {
         const t = buildTower(State.run, slot, type, { free: !!free });
         if (t && State.run.selectedSlot === slot) renderPopover();

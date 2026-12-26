@@ -196,9 +196,9 @@ try {
     return {info, call, waveIndex:r.waveIndex, phase:r.phase, states:r.waveStates.length};
   })()`);
   await sleep(220);
-  const stored = await ev(`(() => { const w=JSON.parse(localStorage.getItem('verdant_save_v4')); const s=w.snapshot; return {v:w.v, phase:s.phase, waveIndex:s.waveIndex, waveStates:s.waveStates, enemies:s.enemies.filter(e=>e.wave!=null).length, enemyWaves:[...new Set(s.enemies.map(e=>e.wave))]}; })()`);
+  const stored = await ev(`(() => { const w=JSON.parse(localStorage.getItem('verdant_save_v5')); const s=w.snapshot; return {v:w.v, phase:s.phase, waveIndex:s.waveIndex, waveStates:s.waveStates, enemies:s.enemies.filter(e=>e.wave!=null).length, enemyWaves:[...new Set(s.enemies.map(e=>e.wave))]}; })()`);
   console.log('overlap stored', JSON.stringify(savedSetup), JSON.stringify(stored));
-  assert.equal(stored.v, 4);
+  assert.equal(stored.v, 5);
   assert.equal(stored.phase, 'wave');
   assert.equal(stored.waveIndex, 1);
   assert.equal(stored.waveStates.length, 2);

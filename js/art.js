@@ -1307,16 +1307,20 @@
   /* ------------------------------------------------------------------ */
 
   let _bgCache = null;
+  let _bgCacheId = null;
   let _menuBgCache = null;
 
   function getBackground() {
-    if (_bgCache) return _bgCache;
+    const levelId = D.MAP_META.id || 'forest';
+    if (_bgCache && _bgCacheId === levelId) return _bgCache;
     const c = document.createElement('canvas');
     c.width = W * 2; c.height = H * 2;
     const x = c.getContext('2d');
     x.setTransform(2, 0, 0, 2, 0, 0);
-    paintBackground(x);
+    if (D.MAP_META.art === 'farm' && typeof A.paintFarmBackground === 'function') A.paintFarmBackground(x);
+    else paintBackground(x);
     _bgCache = c;
+    _bgCacheId = levelId;
     return c;
   }
 
@@ -1347,6 +1351,7 @@
   }
 
   A.drawMapAmbientBack = function (ctx, t) {
+    if (D.MAP_META.art === 'farm' && typeof A.drawFarmAmbientBack === 'function') { A.drawFarmAmbientBack(ctx, t); return; }
     // drifting cloud shadows
     ctx.save();
     for (let i = 0; i < 3; i++) {
@@ -1365,6 +1370,7 @@
   };
 
   A.drawMapAmbientFront = function (ctx, t) {
+    if (D.MAP_META.art === 'farm' && typeof A.drawFarmAmbientFront === 'function') { A.drawFarmAmbientFront(ctx, t); return; }
     // fireflies
     ctx.save();
     for (let i = 0; i < flies.length; i++) {
@@ -1504,6 +1510,7 @@
   };
 
   A.drawCoreAura = function (ctx, t) {
+    if (D.MAP_META.art === 'farm' && typeof A.drawFarmCoreAura === 'function') { A.drawFarmCoreAura(ctx, t); return; }
     const cx = D.CORE.x + 2, cy = 399;
     ctx.save();
     const glow = 0.52 + 0.16 * Math.sin(t * 1.5);

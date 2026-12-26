@@ -44,6 +44,7 @@ try {
   console.log('showcase towers', showTowers.length);
   const battle = await ev(`(() => {
     const dbg=window.__VERDANT_DEBUG__, r=dbg.state.run;
+    dbg.gold(486);
     r.waveIndex=8; r.prepTimer=0.02; r.phase='prep'; r.waveSpawns=[]; r.waveSpawnIdx=0; r.waveTotal=0; r.waveResolved=0; r.waveTime=0; r.bossId=null; r.targeting=null;
     dbg.tick(0.25);
     let k=0;
@@ -114,6 +115,7 @@ try {
   ], true);
   const bossScene = await ev(`(() => {
     const dbg=window.__VERDANT_DEBUG__, r=dbg.state.run;
+    dbg.gold(620);
     r.waveIndex=9; r.prepTimer=0.02; r.phase='prep'; r.waveSpawns=[]; r.waveSpawnIdx=0; r.waveTotal=0; r.waveResolved=0; r.waveTime=0; r.bossId=null; r.targeting=null;
     dbg.tick(0.25);
     let boss=null, k=0;
@@ -149,8 +151,40 @@ try {
   await sleep(180);
   await session.screenshot('screenshots/final/11-early-call.png');
 
-  // ----- help modal -----
+  // ----- level 2: 金穗农庄 showcase -----
+  await ev(`window.__VERDANT_DEBUG__.start('normal','farm')`); await sleep(260);
+  await ev(`(() => { const d=window.__VERDANT_DEBUG__; d.state.settings.tutorialSeen=true; d.state.run.tutorialStep=0; document.getElementById('coach').classList.add('hidden'); })()`);
+  await buildSet([
+    [0,'pea','rapid',3], [1,'sun','gold',3], [2,'snow','melon',2], [3,'nut','iron',2],
+    [4,'pea','fire',2], [5,'nut','spiky',2], [6,'snow','shroom',2], [7,'sun','solar',2],
+    [8,'pea','rapid',2], [9,'snow','melon',2], [10,'nut','iron',2], [11,'pea','fire',2]
+  ], false);
+  const farmScene = await ev(`(() => {
+    const dbg=window.__VERDANT_DEBUG__, r=dbg.state.run;
+    for (const type of ['bokchoy','cabbage']) {
+      const t=r.towers.find(t=>t.type===type);
+      if (t) { dbg.upgrade(t.id,'path',false); dbg.upgrade(t.id,'path',false); }
+    }
+    dbg.gold(680);
+    r.waveIndex=8; r.prepTimer=0.02; r.phase='prep'; r.waveSpawns=[]; r.waveSpawnIdx=0; r.waveTotal=0; r.waveResolved=0; r.waveTime=0; r.bossId=null; r.targeting=null;
+    dbg.tick(0.25);
+    let k=0;
+    for (; k<90; k++) { dbg.tick(0.25); if (r.enemies.length>=10 && r.waveTime>9) break; }
+    const wb=document.getElementById('wave-banner'); if (wb) wb.classList.remove('is-show','is-boss');
+    document.getElementById('toasts').innerHTML='';
+    return {wave:r.waveIndex+1, waveTime:+r.waveTime.toFixed(1), enemies:r.enemies.length, kills:r.kills, lives:r.lives, towers:r.towers.length, level:r.levelId};
+  })()`);
+  console.log('farm scene', JSON.stringify(farmScene));
+  await sleep(180);
+  await session.screenshot('screenshots/final/13-farm-gameplay.png');
+
+  // ----- level select modal (both level thumbnails now exist) -----
   await ev(`window.__VERDANT_DEBUG__.camp()`); await sleep(220);
+  await ev(`document.getElementById('btn-levels').click()`); await sleep(240);
+  await session.screenshot('screenshots/final/14-level-select.png');
+  await ev(`document.querySelector('#modal-card .modal-close').click()`); await sleep(120);
+
+  // ----- help modal -----
   await ev(`document.getElementById('btn-help').click()`); await sleep(260);
   await session.screenshot('screenshots/final/07-help.png');
   await sleep(80);
@@ -162,7 +196,7 @@ try {
   await sleep(180);
   await session.screenshot('screenshots/final/12-codex-sticky.png');
   console.log('ERRORS', JSON.stringify(session.errors));
-  console.log('captured final screenshots 01-05, 07, 09-12; 06-victory and 08-gallery come from the other runs');
+  console.log('captured final screenshots 01-05, 07, 09-14; 06-victory and 08-gallery come from the other runs');
 } catch (e) {
   console.error('FINAL CAPTURE FAILED', e);
   console.error('ERRORS', JSON.stringify(session.errors));

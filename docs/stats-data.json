@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "standard": {
     "enemyHp": 1,
     "enemyDmg": 1,
@@ -55,6 +55,7 @@
       "tier": 1,
       "tierLabel": "基础",
       "name": "豌豆射手",
+      "sceneTower": false,
       "cost": 70,
       "cumulative": 70,
       "range": 178,
@@ -69,6 +70,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -85,6 +91,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "双发射手",
+      "sceneTower": false,
       "cost": 158,
       "cumulative": 228,
       "range": 188,
@@ -99,6 +106,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -115,6 +127,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "机枪射手",
+      "sceneTower": false,
       "cost": 263,
       "cumulative": 491,
       "range": 198,
@@ -129,6 +142,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -145,6 +163,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "火焰豌豆",
+      "sceneTower": false,
       "cost": 165,
       "cumulative": 235,
       "range": 172,
@@ -159,6 +178,11 @@
       "slowTime": 0,
       "splash": 34,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -175,6 +199,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "烈焰豌豆王",
+      "sceneTower": false,
       "cost": 278,
       "cumulative": 513,
       "range": 190,
@@ -189,6 +214,11 @@
       "slowTime": 0,
       "splash": 52,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -205,6 +235,7 @@
       "tier": 1,
       "tierLabel": "基础",
       "name": "寒冰射手",
+      "sceneTower": false,
       "cost": 95,
       "cumulative": 95,
       "range": 175,
@@ -219,6 +250,11 @@
       "slowTime": 1.6,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -235,6 +271,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "寒冰菇",
+      "sceneTower": false,
       "cost": 158,
       "cumulative": 253,
       "range": 115,
@@ -249,6 +286,11 @@
       "slowTime": 2,
       "splash": 0,
       "novaRadius": 115,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -265,6 +307,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "冰晶菇王",
+      "sceneTower": false,
       "cost": 263,
       "cumulative": 516,
       "range": 140,
@@ -279,6 +322,11 @@
       "slowTime": 2.25,
       "splash": 0,
       "novaRadius": 140,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -295,6 +343,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "冰瓜投手",
+      "sceneTower": false,
       "cost": 180,
       "cumulative": 275,
       "range": 210,
@@ -309,6 +358,11 @@
       "slowTime": 1.8,
       "splash": 58,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -325,6 +379,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "极寒冰瓜",
+      "sceneTower": false,
       "cost": 285,
       "cumulative": 560,
       "range": 235,
@@ -339,6 +394,11 @@
       "slowTime": 2,
       "splash": 76,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -355,6 +415,7 @@
       "tier": 1,
       "tierLabel": "基础",
       "name": "向日葵",
+      "sceneTower": false,
       "cost": 60,
       "cumulative": 60,
       "range": 145,
@@ -369,6 +430,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 4,
       "coinInterval": 18,
       "coinPerSec": 0.222,
@@ -385,6 +451,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "黄金向日葵",
+      "sceneTower": false,
       "cost": 150,
       "cumulative": 210,
       "range": 150,
@@ -399,6 +466,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 7,
       "coinInterval": 16,
       "coinPerSec": 0.438,
@@ -415,6 +487,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "太阳女皇",
+      "sceneTower": false,
       "cost": 255,
       "cumulative": 465,
       "range": 160,
@@ -429,6 +502,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 12,
       "coinInterval": 14,
       "coinPerSec": 0.857,
@@ -445,6 +523,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "灼日向日葵",
+      "sceneTower": false,
       "cost": 165,
       "cumulative": 225,
       "range": 170,
@@ -459,6 +538,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 2,
       "coinInterval": 20,
       "coinPerSec": 0.1,
@@ -475,6 +559,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "太阳女王",
+      "sceneTower": false,
       "cost": 285,
       "cumulative": 510,
       "range": 190,
@@ -489,6 +574,11 @@
       "slowTime": 0,
       "splash": 26,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 3,
       "coinInterval": 20,
       "coinPerSec": 0.15,
@@ -505,6 +595,7 @@
       "tier": 1,
       "tierLabel": "基础",
       "name": "坚果墙",
+      "sceneTower": false,
       "cost": 85,
       "cumulative": 85,
       "range": 135,
@@ -519,6 +610,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -536,7 +632,8 @@
         "thornsPct": 0,
         "slam": 0,
         "slamInterval": 3,
-        "slamDps": 0
+        "slamDps": 0,
+        "comboPct": 0
       }
     },
     {
@@ -548,6 +645,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "铁壁坚果",
+      "sceneTower": false,
       "cost": 165,
       "cumulative": 250,
       "range": 150,
@@ -562,6 +660,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -575,11 +678,12 @@
         "dps": 5.61,
         "block": 1,
         "armor": 2,
-        "respawn": 10,
+        "respawn": 8,
         "thornsPct": 0,
         "slam": 0,
         "slamInterval": 3,
-        "slamDps": 0
+        "slamDps": 0,
+        "comboPct": 0
       }
     },
     {
@@ -591,6 +695,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "高坚果巨像",
+      "sceneTower": false,
       "cost": 278,
       "cumulative": 528,
       "range": 165,
@@ -605,6 +710,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -618,11 +728,12 @@
         "dps": 9.85,
         "block": 1,
         "armor": 4,
-        "respawn": 12,
+        "respawn": 8,
         "thornsPct": 0,
         "slam": 0,
         "slamInterval": 3,
-        "slamDps": 0
+        "slamDps": 0,
+        "comboPct": 0
       }
     },
     {
@@ -634,6 +745,7 @@
       "tier": 2,
       "tierLabel": "二阶",
       "name": "尖刺坚果",
+      "sceneTower": false,
       "cost": 180,
       "cumulative": 265,
       "range": 140,
@@ -648,6 +760,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -661,11 +778,12 @@
         "dps": 5.19,
         "block": 1,
         "armor": 0,
-        "respawn": 9,
+        "respawn": 8,
         "thornsPct": 60,
         "slam": 0,
         "slamInterval": 3,
-        "slamDps": 0
+        "slamDps": 0,
+        "comboPct": 0
       }
     },
     {
@@ -677,6 +795,7 @@
       "tier": 3,
       "tierLabel": "三阶",
       "name": "荆棘坚果王",
+      "sceneTower": false,
       "cost": 285,
       "cumulative": 550,
       "range": 155,
@@ -691,6 +810,11 @@
       "slowTime": 0,
       "splash": 0,
       "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
       "coinAmount": 0,
       "coinInterval": 0,
       "coinPerSec": 0,
@@ -704,12 +828,271 @@
         "dps": 9.16,
         "block": 1,
         "armor": 0,
-        "respawn": 12,
+        "respawn": 8,
         "thornsPct": 100,
         "slam": 8.67,
         "slamInterval": 2.8,
-        "slamDps": 3.1
+        "slamDps": 3.1,
+        "comboPct": 0
       }
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "role": "场景塔 · 三人菜问小队",
+      "route": "场景塔",
+      "branchId": "",
+      "tier": 1,
+      "tierLabel": "基础",
+      "name": "菜问塔",
+      "sceneTower": true,
+      "cost": 0,
+      "cumulative": 0,
+      "range": 135,
+      "damage": null,
+      "interval": null,
+      "shots": 1,
+      "directDps": null,
+      "sustainedDps": null,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 0,
+      "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "—",
+      "desc": "耕作在塔边的菜问小队。三名菜问士兵各自拦截、各自战斗，复活、返岗与自动回血机制和橡果小队相同；它属于场景塔，不能建造或铲除。",
+      "gains": "",
+      "guard": {
+        "hp": 50,
+        "damage": 4,
+        "interval": 0.6,
+        "dps": 6.67,
+        "block": 1,
+        "armor": 0,
+        "respawn": 8,
+        "thornsPct": 0,
+        "slam": 0,
+        "slamInterval": 3,
+        "slamDps": 0,
+        "comboPct": 0
+      }
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "role": "场景塔 · 三人菜问小队",
+      "route": "场景塔 · 成长路线",
+      "branchId": "path",
+      "tier": 2,
+      "tierLabel": "二阶",
+      "name": "菜问塔 · 二阶",
+      "sceneTower": true,
+      "cost": 160,
+      "cumulative": 160,
+      "range": 135,
+      "damage": null,
+      "interval": null,
+      "shots": 1,
+      "directDps": null,
+      "sustainedDps": null,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 0,
+      "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "—",
+      "desc": "菜问士兵换上更结实的叶甲，挥拳更快、更重，并获得了护甲。",
+      "gains": "单人生命 50 → 80 · 伤害 4 → 6 · 间隔 0.6 → 0.5 秒 · 护甲 2",
+      "guard": {
+        "hp": 80,
+        "damage": 6,
+        "interval": 0.5,
+        "dps": 12,
+        "block": 1,
+        "armor": 2,
+        "respawn": 8,
+        "thornsPct": 0,
+        "slam": 0,
+        "slamInterval": 3,
+        "slamDps": 0,
+        "comboPct": 0
+      }
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "role": "场景塔 · 三人菜问小队",
+      "route": "场景塔 · 成长路线",
+      "branchId": "path",
+      "tier": 3,
+      "tierLabel": "三阶",
+      "name": "菜问塔 · 三阶",
+      "sceneTower": true,
+      "cost": 260,
+      "cumulative": 420,
+      "range": 135,
+      "damage": null,
+      "interval": null,
+      "shots": 1,
+      "directDps": null,
+      "sustainedDps": null,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 0,
+      "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "—",
+      "desc": "菜问宗师拳出如风：每次普通攻击有 40% 概率追加一次普通攻击，并进一步提升生命与伤害。",
+      "gains": "单人生命 80 → 120 · 伤害 6 → 9 · 护甲 2 · 40% 连击追加一次普攻",
+      "guard": {
+        "hp": 120,
+        "damage": 9,
+        "interval": 0.5,
+        "dps": 18,
+        "block": 1,
+        "armor": 2,
+        "respawn": 8,
+        "thornsPct": 0,
+        "slam": 0,
+        "slamInterval": 3,
+        "slamDps": 0,
+        "comboPct": 40
+      }
+    },
+    {
+      "type": "cabbage",
+      "typeName": "卷心菜投手塔",
+      "role": "场景塔 · 远程炮塔",
+      "route": "场景塔",
+      "branchId": "",
+      "tier": 1,
+      "tierLabel": "基础",
+      "name": "卷心菜投手塔",
+      "sceneTower": true,
+      "cost": 0,
+      "cumulative": 0,
+      "range": 200,
+      "damage": 40,
+      "interval": 1.5,
+      "shots": 1,
+      "directDps": 26.67,
+      "sustainedDps": 26.67,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 60,
+      "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "cabbage",
+      "desc": "以整颗卷心菜轰击尸群的远程场景塔。卷心菜落地时对范围内敌人造成溅射伤害；不能建造或铲除，只能升级。",
+      "gains": ""
+    },
+    {
+      "type": "cabbage",
+      "typeName": "卷心菜投手塔",
+      "role": "场景塔 · 远程炮塔",
+      "route": "场景塔 · 成长路线",
+      "branchId": "path",
+      "tier": 2,
+      "tierLabel": "二阶",
+      "name": "卷心菜投手塔 · 二阶",
+      "sceneTower": true,
+      "cost": 200,
+      "cumulative": 200,
+      "range": 225,
+      "damage": 65,
+      "interval": 1.5,
+      "shots": 1,
+      "directDps": 43.33,
+      "sustainedDps": 43.33,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 70,
+      "novaRadius": 0,
+      "bigChance": 0,
+      "bigDamage": 0,
+      "bigStun": 0,
+      "bigSplashMul": 1,
+      "bigScale": 1,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "cabbage",
+      "desc": "卷心菜更沉更远，爆炸范围随之扩大。",
+      "gains": "伤害 40 → 65 · 射程 200 → 225 · 爆炸范围 60 → 70"
+    },
+    {
+      "type": "cabbage",
+      "typeName": "卷心菜投手塔",
+      "role": "场景塔 · 远程炮塔",
+      "route": "场景塔 · 成长路线",
+      "branchId": "path",
+      "tier": 3,
+      "tierLabel": "三阶",
+      "name": "卷心菜投手塔 · 三阶",
+      "sceneTower": true,
+      "cost": 300,
+      "cumulative": 500,
+      "range": 250,
+      "damage": 90,
+      "interval": 1.5,
+      "shots": 1,
+      "directDps": 60,
+      "sustainedDps": 60,
+      "burnDps": 0,
+      "burnTime": 0,
+      "slowPct": 0,
+      "slowTime": 0,
+      "splash": 80,
+      "novaRadius": 0,
+      "bigChance": 0.2,
+      "bigDamage": 100,
+      "bigStun": 1,
+      "bigSplashMul": 1.5,
+      "bigScale": 1.5,
+      "coinAmount": 0,
+      "coinInterval": 0,
+      "coinPerSec": 0,
+      "projectile": "cabbage",
+      "desc": "每次攻击有 20% 概率抛出一颗 1.5 倍大的金边卷心菜：造成 100 点伤害，并将命中的僵尸眩晕 1 秒。",
+      "gains": "伤害 65 → 90 · 射程 225 → 250 · 爆炸范围 70 → 80 · 20% 巨型卷心菜 100 伤害 + 眩晕 1 秒"
     }
   ],
   "guards": [
@@ -733,7 +1116,8 @@
       "thornsPct": 0,
       "slam": 0,
       "slamInterval": 3,
-      "slamDps": 0
+      "slamDps": 0,
+      "comboPct": 0
     },
     {
       "type": "nut",
@@ -751,11 +1135,12 @@
       "dps": 5.61,
       "block": 1,
       "armor": 2,
-      "respawn": 10,
+      "respawn": 8,
       "thornsPct": 0,
       "slam": 0,
       "slamInterval": 3,
-      "slamDps": 0
+      "slamDps": 0,
+      "comboPct": 0
     },
     {
       "type": "nut",
@@ -773,11 +1158,12 @@
       "dps": 9.85,
       "block": 1,
       "armor": 4,
-      "respawn": 12,
+      "respawn": 8,
       "thornsPct": 0,
       "slam": 0,
       "slamInterval": 3,
-      "slamDps": 0
+      "slamDps": 0,
+      "comboPct": 0
     },
     {
       "type": "nut",
@@ -795,11 +1181,12 @@
       "dps": 5.19,
       "block": 1,
       "armor": 0,
-      "respawn": 9,
+      "respawn": 8,
       "thornsPct": 60,
       "slam": 0,
       "slamInterval": 3,
-      "slamDps": 0
+      "slamDps": 0,
+      "comboPct": 0
     },
     {
       "type": "nut",
@@ -817,11 +1204,81 @@
       "dps": 9.16,
       "block": 1,
       "armor": 0,
-      "respawn": 12,
+      "respawn": 8,
       "thornsPct": 100,
       "slam": 8.67,
       "slamInterval": 2.8,
-      "slamDps": 3.1
+      "slamDps": 3.1,
+      "comboPct": 0
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "route": "场景塔",
+      "tier": 1,
+      "tierLabel": "基础",
+      "name": "菜问塔",
+      "cost": 0,
+      "cumulative": 0,
+      "rangeShown": 135,
+      "hp": 50,
+      "damage": 4,
+      "interval": 0.6,
+      "dps": 6.67,
+      "block": 1,
+      "armor": 0,
+      "respawn": 8,
+      "thornsPct": 0,
+      "slam": 0,
+      "slamInterval": 3,
+      "slamDps": 0,
+      "comboPct": 0
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "route": "场景塔 · 成长路线",
+      "tier": 2,
+      "tierLabel": "二阶",
+      "name": "菜问塔 · 二阶",
+      "cost": 160,
+      "cumulative": 160,
+      "rangeShown": 135,
+      "hp": 80,
+      "damage": 6,
+      "interval": 0.5,
+      "dps": 12,
+      "block": 1,
+      "armor": 2,
+      "respawn": 8,
+      "thornsPct": 0,
+      "slam": 0,
+      "slamInterval": 3,
+      "slamDps": 0,
+      "comboPct": 0
+    },
+    {
+      "type": "bokchoy",
+      "typeName": "菜问塔",
+      "route": "场景塔 · 成长路线",
+      "tier": 3,
+      "tierLabel": "三阶",
+      "name": "菜问塔 · 三阶",
+      "cost": 260,
+      "cumulative": 420,
+      "rangeShown": 135,
+      "hp": 120,
+      "damage": 9,
+      "interval": 0.5,
+      "dps": 18,
+      "block": 1,
+      "armor": 2,
+      "respawn": 8,
+      "thornsPct": 0,
+      "slam": 0,
+      "slamInterval": 3,
+      "slamDps": 0,
+      "comboPct": 40
     }
   ],
   "enemies": [
@@ -839,7 +1296,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "摇摇晃晃的基础僵尸，数量多但并不可怕。"
+      "desc": "摇摇晃晃的基础僵尸，数量多但并不可怕。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "cone",
@@ -855,7 +1318,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "顶着路障护头，生命值更高，需要更多火力。"
+      "desc": "顶着路障护头，生命值更高，需要更多火力。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "runner",
@@ -871,7 +1340,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "跑得飞快，尽早用寒冰或藤蔓拖住它。"
+      "desc": "跑得飞快，尽早用寒冰或藤蔓拖住它。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "bucket",
@@ -887,7 +1362,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "铁桶能抵挡物理伤害。用火焰灼烧、高单伤或控制对付它。"
+      "desc": "铁桶能抵挡物理伤害。用火焰灼烧、高单伤或控制对付它。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "balloon",
@@ -903,7 +1384,13 @@
       "air": true,
       "popAt": 0.5,
       "boss": false,
-      "desc": "气球会飞过卫兵和藤蔓；打掉一半生命后气球破裂，落地后可被拦截。"
+      "desc": "气球会飞过卫兵和藤蔓；打掉一半生命后气球破裂，落地后可被拦截。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "allstar",
@@ -919,7 +1406,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "披着护具的冲撞好手，又快又硬，务必优先集火。"
+      "desc": "披着护具的冲撞好手，又快又硬，务必优先集火。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "imp",
@@ -935,7 +1428,13 @@
       "air": false,
       "popAt": 0,
       "boss": false,
-      "desc": "僵王召唤的小个子，血薄但会趁乱冲向古树。"
+      "desc": "僵王召唤的小个子，血薄但会趁乱冲向古树。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
     },
     {
       "id": "boss",
@@ -951,24 +1450,107 @@
       "air": false,
       "popAt": 0,
       "boss": true,
-      "desc": "僵王驾驶的腐化机甲。生命降低时会召唤小鬼，并周期性释放震荡波。"
+      "desc": "僵王驾驶的腐化机甲。生命降低时会召唤小鬼，并周期性释放震荡波。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
+    },
+    {
+      "id": "slime",
+      "name": "史莱姆僵尸",
+      "hp": 200,
+      "speed": 50,
+      "armor": 0,
+      "gold": 8,
+      "leak": 3,
+      "meleeDamage": 10,
+      "meleeInterval": 1,
+      "meleeDps": 10,
+      "air": false,
+      "popAt": 0,
+      "boss": false,
+      "desc": "软弹的果冻僵尸。被击倒后会分裂成两只小史莱姆：生命减半、攻击翻倍、速度更快。",
+      "splitInto": "slimelet",
+      "splitCount": 2,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
+    },
+    {
+      "id": "slimelet",
+      "name": "小史莱姆僵尸",
+      "hp": 100,
+      "speed": 80,
+      "armor": 0,
+      "gold": 8,
+      "leak": 1,
+      "meleeDamage": 20,
+      "meleeInterval": 1,
+      "meleeDps": 20,
+      "air": false,
+      "popAt": 0,
+      "boss": false,
+      "desc": "史莱姆僵尸分裂出的小块。生命只有一半，但攻击更痛、跑得更快，漏过扣 1 生命。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [],
+      "danceInterval": 0,
+      "dancePause": 0,
+      "danceSummonCount": 0
+    },
+    {
+      "id": "dancer",
+      "name": "舞王僵尸",
+      "hp": 5200,
+      "speed": 22,
+      "armor": 0,
+      "gold": 120,
+      "leak": 30,
+      "meleeDamage": 38,
+      "meleeInterval": 0.9,
+      "meleeDps": 42.22,
+      "air": false,
+      "popAt": 0,
+      "boss": true,
+      "desc": "踩着迪斯科节拍的僵王。每走 8 秒就停下 1 秒，随机召来四只僵尸——普通、路障、疾跑、铁桶、气球、橄榄球或史莱姆。",
+      "splitInto": null,
+      "splitCount": 0,
+      "summonTypes": [
+        "basic",
+        "cone",
+        "runner",
+        "bucket",
+        "balloon",
+        "allstar",
+        "slime"
+      ],
+      "danceInterval": 8,
+      "dancePause": 1,
+      "danceSummonCount": 4
     }
   ],
   "hero": {
     "name": "阿豆",
     "title": "豌豆游侠",
     "fullName": "豌豆游侠 · 阿豆",
-    "maxHp": 420,
+    "maxHp": 150,
     "damage": 26,
     "interval": 0.7,
     "range": 165,
     "speed": 138,
+    "tripleChance": 0.25,
+    "tripleCount": 3,
+    "tripleDelay": 0.08,
     "respawn": 12,
     "regen": 12,
     "hpRegenDelay": 4,
     "projectileSpeed": 660,
     "blockLimit": 1,
-    "desc": "可自由移动的远程游侠。点击地面即可移动；靠近僵尸时会自动停下拦截一只并射击。"
+    "desc": "可自由移动的远程游侠。点击地面即可移动；靠近僵尸时会自动停下拦截一只并射击。生命 150，每次攻击有 25% 概率连续射出 3 颗豌豆。"
   },
   "skills": [
     {
@@ -1013,11 +1595,882 @@
     "rate": 2,
     "max": 30
   },
+  "levels": [
+    {
+      "id": "forest",
+      "chapter": "第一关",
+      "name": "晨露小径",
+      "subtitle": "四条古道，一座古树，撑过十波僵潮",
+      "totalWaves": 10,
+      "buildable": 17,
+      "scene": 0,
+      "bossName": "僵王机甲",
+      "homeWord": "古树",
+      "waves": [
+        {
+          "wave": 1,
+          "name": "试探脚步",
+          "count": 8,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 8,
+          "bonus": 24,
+          "killGold": 48,
+          "summonGold": 0,
+          "killGoldAll": 48,
+          "totalGoldAll": 72,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "wave": 2,
+          "name": "路障出场",
+          "count": 14,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 14,
+          "bonus": 28,
+          "killGold": 96,
+          "summonGold": 0,
+          "killGoldAll": 96,
+          "totalGoldAll": 124,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "wave": 3,
+          "name": "飞毛腿",
+          "count": 20,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 20,
+          "bonus": 32,
+          "killGold": 150,
+          "summonGold": 0,
+          "killGoldAll": 150,
+          "totalGoldAll": 182,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 6
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "wave": 4,
+          "name": "铁桶与气球",
+          "count": 23,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 23,
+          "bonus": 36,
+          "killGold": 208,
+          "summonGold": 0,
+          "killGoldAll": 208,
+          "totalGoldAll": 244,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 6
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 4
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "wave": 5,
+          "name": "四路合围",
+          "count": 29,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 29,
+          "bonus": 40,
+          "killGold": 266,
+          "summonGold": 0,
+          "killGoldAll": 266,
+          "totalGoldAll": 306,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 6
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 8
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 6
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 5
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "wave": 6,
+          "name": "球场恶霸",
+          "count": 21,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 21,
+          "bonus": 44,
+          "killGold": 232,
+          "summonGold": 0,
+          "killGoldAll": 232,
+          "totalGoldAll": 276,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 6
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 4
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "wave": 7,
+          "name": "僵潮涌动",
+          "count": 32,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 32,
+          "bonus": 48,
+          "killGold": 348,
+          "summonGold": 0,
+          "killGoldAll": 348,
+          "totalGoldAll": 396,
+          "composition": [
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 8
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 6
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "wave": 8,
+          "name": "重装推进",
+          "count": 35,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 35,
+          "bonus": 52,
+          "killGold": 410,
+          "summonGold": 0,
+          "killGoldAll": 410,
+          "totalGoldAll": 462,
+          "composition": [
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 6
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 6
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "wave": 9,
+          "name": "最后的屏障",
+          "count": 46,
+          "slimeChildren": 0,
+          "summoned": 0,
+          "countTotal": 46,
+          "bonus": 56,
+          "killGold": 474,
+          "summonGold": 0,
+          "killGoldAll": 474,
+          "totalGoldAll": 530,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 8
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 10
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "wave": 10,
+          "name": "僵王降临",
+          "count": 26,
+          "slimeChildren": 0,
+          "summoned": 12,
+          "countTotal": 38,
+          "bonus": 70,
+          "killGold": 434,
+          "summonGold": 36,
+          "killGoldAll": 470,
+          "totalGoldAll": 540,
+          "composition": [
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 8
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 4
+            },
+            {
+              "type": "boss",
+              "name": "僵王机甲",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "levelId": "forest",
+        "levelName": "晨露小径",
+        "countInitial": 254,
+        "slimeChildrenTotal": 0,
+        "summonedTotal": 12,
+        "countTotal": 266,
+        "killGoldInitial": 2666,
+        "killGoldAll": 2702,
+        "summonGold": 36,
+        "bonusTotal": 430,
+        "totalGoldAll": 3132,
+        "startGoldNormal": 280,
+        "availableWithoutSunflowerNormal": 3412,
+        "summonNote": "含僵王三阶段共 12 只小鬼"
+      }
+    },
+    {
+      "id": "farm",
+      "chapter": "第二关",
+      "name": "金穗农庄",
+      "subtitle": "守住田庄，在卷心菜与麦浪之间顶住无尽黏潮",
+      "totalWaves": 12,
+      "buildable": 12,
+      "scene": 2,
+      "bossName": "舞王僵尸",
+      "homeWord": "农舍",
+      "waves": [
+        {
+          "wave": 1,
+          "name": "晨露试探",
+          "count": 12,
+          "slimeChildren": 4,
+          "summoned": 0,
+          "countTotal": 16,
+          "bonus": 24,
+          "killGold": 108,
+          "summonGold": 0,
+          "killGoldAll": 108,
+          "totalGoldAll": 132,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "wave": 2,
+          "name": "果冻与路障",
+          "count": 17,
+          "slimeChildren": 10,
+          "summoned": 0,
+          "countTotal": 27,
+          "bonus": 28,
+          "killGold": 204,
+          "summonGold": 0,
+          "killGoldAll": 204,
+          "totalGoldAll": 232,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 4
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "wave": 3,
+          "name": "田埂黏潮",
+          "count": 24,
+          "slimeChildren": 18,
+          "summoned": 0,
+          "countTotal": 42,
+          "bonus": 32,
+          "killGold": 320,
+          "summonGold": 0,
+          "killGoldAll": 320,
+          "totalGoldAll": 352,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 7
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "wave": 4,
+          "name": "飞毛腿与铁桶",
+          "count": 25,
+          "slimeChildren": 12,
+          "summoned": 0,
+          "countTotal": 37,
+          "bonus": 36,
+          "killGold": 316,
+          "summonGold": 0,
+          "killGoldAll": 316,
+          "totalGoldAll": 352,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 6
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 5
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "wave": 5,
+          "name": "南瓜车阵",
+          "count": 38,
+          "slimeChildren": 16,
+          "summoned": 0,
+          "countTotal": 54,
+          "bonus": 40,
+          "killGold": 428,
+          "summonGold": 0,
+          "killGoldAll": 428,
+          "totalGoldAll": 468,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 8
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 4
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "wave": 6,
+          "name": "重装推进",
+          "count": 34,
+          "slimeChildren": 16,
+          "summoned": 0,
+          "countTotal": 50,
+          "bonus": 44,
+          "killGold": 470,
+          "summonGold": 0,
+          "killGoldAll": 470,
+          "totalGoldAll": 514,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 6
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 6
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 4
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "wave": 7,
+          "name": "双口黏潮",
+          "count": 33,
+          "slimeChildren": 24,
+          "summoned": 0,
+          "countTotal": 57,
+          "bonus": 48,
+          "killGold": 502,
+          "summonGold": 0,
+          "killGoldAll": 502,
+          "totalGoldAll": 550,
+          "composition": [
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 10
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 6
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "wave": 8,
+          "name": "丰收的代价",
+          "count": 41,
+          "slimeChildren": 20,
+          "summoned": 0,
+          "countTotal": 61,
+          "bonus": 52,
+          "killGold": 574,
+          "summonGold": 0,
+          "killGoldAll": 574,
+          "totalGoldAll": 626,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 10
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 6
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 5
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 10
+            }
+          ]
+        },
+        {
+          "wave": 9,
+          "name": "尸潮漫田",
+          "count": 61,
+          "slimeChildren": 28,
+          "summoned": 0,
+          "countTotal": 89,
+          "bonus": 56,
+          "killGold": 692,
+          "summonGold": 0,
+          "killGoldAll": 692,
+          "totalGoldAll": 748,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 20
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 12
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 14
+            }
+          ]
+        },
+        {
+          "wave": 10,
+          "name": "铁桶与橄榄球",
+          "count": 40,
+          "slimeChildren": 20,
+          "summoned": 0,
+          "countTotal": 60,
+          "bonus": 60,
+          "killGold": 632,
+          "summonGold": 0,
+          "killGoldAll": 632,
+          "totalGoldAll": 692,
+          "composition": [
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 5
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 7
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 10
+            }
+          ]
+        },
+        {
+          "wave": 11,
+          "name": "最后一簸箕",
+          "count": 70,
+          "slimeChildren": 28,
+          "summoned": 0,
+          "countTotal": 98,
+          "bonus": 64,
+          "killGold": 894,
+          "summonGold": 0,
+          "killGoldAll": 894,
+          "totalGoldAll": 958,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 16
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 10
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 10
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 8
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 6
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 6
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 14
+            }
+          ]
+        },
+        {
+          "wave": 12,
+          "name": "舞王压轴",
+          "count": 46,
+          "slimeChildren": 16,
+          "summoned": 28,
+          "countTotal": 90,
+          "bonus": 70,
+          "killGold": 686,
+          "summonGold": 364,
+          "killGoldAll": 1050,
+          "totalGoldAll": 1120,
+          "composition": [
+            {
+              "type": "basic",
+              "name": "普通僵尸",
+              "count": 8
+            },
+            {
+              "type": "cone",
+              "name": "路障僵尸",
+              "count": 8
+            },
+            {
+              "type": "runner",
+              "name": "疾跑僵尸",
+              "count": 8
+            },
+            {
+              "type": "bucket",
+              "name": "铁桶僵尸",
+              "count": 5
+            },
+            {
+              "type": "balloon",
+              "name": "气球僵尸",
+              "count": 4
+            },
+            {
+              "type": "allstar",
+              "name": "橄榄球僵尸",
+              "count": 4
+            },
+            {
+              "type": "slime",
+              "name": "史莱姆僵尸",
+              "count": 8
+            },
+            {
+              "type": "dancer",
+              "name": "舞王僵尸",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "levelId": "farm",
+        "levelName": "金穗农庄",
+        "countInitial": 441,
+        "slimeChildrenTotal": 212,
+        "summonedTotal": 28,
+        "countTotal": 681,
+        "killGoldInitial": 4130,
+        "killGoldAll": 6190,
+        "summonGold": 364,
+        "bonusTotal": 554,
+        "totalGoldAll": 6744,
+        "startGoldNormal": 280,
+        "availableWithoutSunflowerNormal": 7024,
+        "summonNote": "按舞王最多约 7 轮召唤、每轮 4 只的期望击杀金币估算；实际以随机召唤为准"
+      }
+    }
+  ],
   "waves": [
     {
       "wave": 1,
       "name": "试探脚步",
       "count": 8,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 8,
       "bonus": 24,
@@ -1037,6 +2490,7 @@
       "wave": 2,
       "name": "路障出场",
       "count": 14,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 14,
       "bonus": 28,
@@ -1061,6 +2515,7 @@
       "wave": 3,
       "name": "飞毛腿",
       "count": 20,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 20,
       "bonus": 32,
@@ -1090,6 +2545,7 @@
       "wave": 4,
       "name": "铁桶与气球",
       "count": 23,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 23,
       "bonus": 36,
@@ -1124,6 +2580,7 @@
       "wave": 5,
       "name": "四路合围",
       "count": 29,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 29,
       "bonus": 40,
@@ -1163,6 +2620,7 @@
       "wave": 6,
       "name": "球场恶霸",
       "count": 21,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 21,
       "bonus": 44,
@@ -1197,6 +2655,7 @@
       "wave": 7,
       "name": "僵潮涌动",
       "count": 32,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 32,
       "bonus": 48,
@@ -1236,6 +2695,7 @@
       "wave": 8,
       "name": "重装推进",
       "count": 35,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 35,
       "bonus": 52,
@@ -1275,6 +2735,7 @@
       "wave": 9,
       "name": "最后的屏障",
       "count": 46,
+      "slimeChildren": 0,
       "summoned": 0,
       "countTotal": 46,
       "bonus": 56,
@@ -1319,6 +2780,7 @@
       "wave": 10,
       "name": "僵王降临",
       "count": 26,
+      "slimeChildren": 0,
       "summoned": 12,
       "countTotal": 38,
       "bonus": 70,
@@ -1356,15 +2818,36 @@
     }
   ],
   "totals": {
+    "levelId": "forest",
+    "levelName": "晨露小径",
     "countInitial": 254,
+    "slimeChildrenTotal": 0,
     "summonedTotal": 12,
     "countTotal": 266,
     "killGoldInitial": 2666,
-    "summonGold": 36,
     "killGoldAll": 2702,
+    "summonGold": 36,
     "bonusTotal": 430,
     "totalGoldAll": 3132,
     "startGoldNormal": 280,
-    "availableWithoutSunflowerNormal": 3412
+    "availableWithoutSunflowerNormal": 3412,
+    "summonNote": "含僵王三阶段共 12 只小鬼"
+  },
+  "waveCount": 10,
+  "farmTotals": {
+    "levelId": "farm",
+    "levelName": "金穗农庄",
+    "countInitial": 441,
+    "slimeChildrenTotal": 212,
+    "summonedTotal": 28,
+    "countTotal": 681,
+    "killGoldInitial": 4130,
+    "killGoldAll": 6190,
+    "summonGold": 364,
+    "bonusTotal": 554,
+    "totalGoldAll": 6744,
+    "startGoldNormal": 280,
+    "availableWithoutSunflowerNormal": 7024,
+    "summonNote": "按舞王最多约 7 轮召唤、每轮 4 只的期望击杀金币估算；实际以随机召唤为准"
   }
 }

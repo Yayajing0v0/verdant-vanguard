@@ -33,18 +33,18 @@ try {
     };
   })()`);
   console.log('codex', JSON.stringify(info));
-  assert.equal(info.plantGroups, 4);
-  assert.equal(info.plantCards, 20);
-  assert.equal(info.enemyCards, 8);
+  assert.equal(info.plantGroups, 6);
+  assert.equal(info.plantCards, 26);
+  assert.equal(info.enemyCards, 11);
   assert.equal(info.skillCards, 2);
-  assert.equal(info.squadRows, 5);
-  assert.ok(info.tinted === 20 && info.emptyIcons === 0, 'every plant card should render a tower icon');
+  assert.equal(info.squadRows, 8);
+  assert.ok(info.tinted === 26 && info.emptyIcons === 0, 'every plant card should render a tower icon');
   assert.ok(info.texts.peaCost.some(t=>t.includes('升级 158')));
   assert.ok(info.texts.squad.includes('62 px'));
   assert.ok(info.texts.early.includes('提前叫波'));
   assert.ok(info.texts.early.includes('自动开始'));
   assert.ok(!info.overflow.some(Boolean));
-  assert.equal(info.version, '1.3');
+  assert.equal(info.version, '1.4');
 
   await session.screenshot('screenshots/codex.png');
 

@@ -4,10 +4,11 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 const RUN_DIFF = process.argv[2] || 'normal';
+const LEVEL = process.argv[3] || 'forest';
 const OVERRIDE = process.env.VG_OVERRIDE ? JSON.parse(process.env.VG_OVERRIDE) : null;
 const NO_SKILLS = process.env.VG_NO_SKILLS === '1';
 const NO_HERO = process.env.VG_NO_HERO === '1';
-const HERO_POS = process.env.VG_HERO ? JSON.parse(process.env.VG_HERO) : [470, 405];
+const HERO_POS = process.env.VG_HERO ? JSON.parse(process.env.VG_HERO) : (LEVEL === 'farm' ? [640, 560] : [470, 405]);
 let STRATEGY = [
   ['build', 14, 'sun'],
   ['build', 7, 'pea'],
@@ -125,17 +126,18 @@ const botSource = `
   function trySkills() {
     const enemies = d.enemies.filter(e => !e.dead);
     if (!enemies.length) return;
+    const isBoss = function (e) { return !!(window.VGData.ENEMIES[e.type] || {}).boss; };
     // vine: find densest ground cluster among enemies
     if (d.skills.vine.cd <= 0) {
       let best = null;
       for (const e of enemies) {
         if (e.air) continue;
         const group = enemies.filter(o => !o.air && Math.hypot(o.x - e.x, o.y - e.y) <= 110);
-        const score = group.length + (e.type === 'boss' ? 2 : 0) + (e.d / 1300) * 1.5;
+        const score = group.length + (isBoss(e) ? 2 : 0) + (e.d / 1300) * 1.5;
         if (!best || score > best.score) best = {e, group, score, cx:e.x, cy:e.y};
       }
-      const nearCore = enemies.some(e => !e.air && e.d / 1300 > 0.72 && e.type !== 'boss');
-      if (best && (best.group.length >= 3 || (nearCore && d.skills.vine.cd <= 0) || (best.e.type === 'boss'))) {
+      const nearCore = enemies.some(e => !e.air && e.d / 1300 > 0.72 && !isBoss(e));
+      if (best && (best.group.length >= 3 || (nearCore && d.skills.vine.cd <= 0) || isBoss(best.e))) {
         dbg.cast('vine', best.cx, best.cy);
       }
     }
@@ -143,12 +145,12 @@ const botSource = `
       let best = null;
       for (const e of enemies) {
         const group = enemies.filter(o => Math.hypot(o.x - e.x, o.y - e.y) <= 138);
-        const bossBonus = group.some(o => o.type === 'boss') ? 2 : 0;
+        const bossBonus = group.some(o => isBoss(o)) ? 2 : 0;
         const score = group.length + bossBonus + (e.d / 1300) * 0.8;
         if (!best || score > best.score) best = {e, group, score, cx:e.x, cy:e.y};
       }
       const wave = d.waveIndex + 1;
-      const boss = enemies.find(e => e.type === 'boss');
+      const boss = enemies.find(e => isBoss(e));
       if (best && (best.group.length >= 5 || (boss && (best.group.length >= 3 || best.score >= 4)) || (wave >= 9 && best.group.length >= 4))) {
         dbg.cast('cherry', best.cx, best.cy);
       }
@@ -184,10 +186,10 @@ try {
   await session.launch(1440, 900);
   await session.goto(pathToFileURL(path.resolve('index.html')).href);
   await sleep(300);
-  await session.eval(`window.__VERDANT_DEBUG__.start(${JSON.stringify(RUN_DIFF)})`);
+  await session.eval(`window.__VERDANT_DEBUG__.start(${JSON.stringify(RUN_DIFF)}, ${JSON.stringify(LEVEL)})`);
   if (OVERRIDE) {
     await session.eval(`(() => { const dst=window.VGData.DIFFICULTIES[${JSON.stringify(RUN_DIFF)}]; Object.assign(dst, ${JSON.stringify(OVERRIDE)}); })()`);
-    await session.eval(`window.__VERDANT_DEBUG__.start(${JSON.stringify(RUN_DIFF)})`);
+    await session.eval(`window.__VERDANT_DEBUG__.start(${JSON.stringify(RUN_DIFF)}, ${JSON.stringify(LEVEL)})`);
   }
   await sleep(200);
   const result = await session.eval(botSource);
@@ -201,15 +203,15 @@ try {
     events: result.events,
     modal: result.modal
   };
-  fs.writeFileSync('test/last-result.json', JSON.stringify(summary, null, 2));
+  fs.writeFileSync(LEVEL === 'farm' ? 'test/farm-result.json' : 'test/last-result.json', JSON.stringify(summary, null, 2));
   console.log(JSON.stringify({
     phase: summary.phase, lives: summary.lives, leaks: summary.leaks, elapsed: summary.elapsed,
     goldEarned: summary.goldEarned, stars: summary.result && summary.result.stars,
     towers: summary.towers, leaksEvents: summary.events.filter(e => e.leaks > 0 || e.phase === 'victory' || e.phase === 'defeat')
   }));
   await sleep(1000);
-  await session.screenshot('screenshots/11-fullrun-result.png');
-  if (RUN_DIFF === 'normal' && result.phase === 'victory') {
+  await session.screenshot(LEVEL === 'farm' ? 'screenshots/11-farmrun-result.png' : 'screenshots/11-fullrun-result.png');
+  if (LEVEL === 'forest' && RUN_DIFF === 'normal' && result.phase === 'victory') {
     fs.copyFileSync('screenshots/11-fullrun-result.png', 'screenshots/final/06-victory.png');
   }
   console.log('result modal', await session.eval(`({modal: window.__VERDANT_DEBUG__.state.modal && window.__VERDANT_DEBUG__.state.modal.kind, title: document.querySelector('.modal-title') && document.querySelector('.modal-title').textContent})`));

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const session = new BrowserSession();
 try {
-  await session.launch(1280, 1200);
+  await session.launch(1280, 1830);
   await session.goto(pathToFileURL(path.resolve('test/gallery.html')).href);
   await session.waitFor('window.__galleryReady === true', 10000);
   await new Promise(r => setTimeout(r, 300));

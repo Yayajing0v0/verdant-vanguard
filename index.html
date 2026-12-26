@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>绿荫守卫战 · 植物王国塔防</title>
-  <meta name="description" content="绿荫守卫战：一款可离线游玩的单机塔防游戏。四条不规则古道、十七座植物高塔、四种植物与八条进化路线，和豌豆游侠阿豆一起守住生命古树，击退十波僵潮与僵王机甲。">
+  <meta name="description" content="绿荫守卫战 v1.4：一款可离线游玩的单机塔防游戏。两张关卡、四条古道与田园农庄、植物高塔与场景塔、三种新僵尸、豌豆游侠阿豆，以及十波僵潮与首领大战。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b6b3d'/%3E%3Cpath d='M32 54c-14-5-20-16-20-27 13 1 20 9 20 18 0-9 7-17 20-18 0 11-6 22-20 27Z' fill='%23b8df78' stroke='%2324170e' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -26,7 +26,7 @@
           <div class="logo-en">VERDANT&nbsp;&nbsp;VANGUARD</div>
           <p class="menu-tagline">当僵潮漫过古道，<br><em>每一片叶子都是城墙。</em></p>
           <div class="menu-pills" aria-hidden="true">
-            <span>4 种植物</span><span>8 条进化路线</span><span>10 波 + 首领</span>
+            <span>2 张地图</span><span>4+2 种植物</span><span id="menu-pill-waves">10 波 + 首领</span>
           </div>
 
           <div class="menu-difficulty">
@@ -40,7 +40,7 @@
 
           <div class="menu-actions">
             <button id="btn-start" class="btn btn-gold btn-hero">
-              <span>开始守卫</span><i aria-hidden="true">›</i>
+              <span id="start-main">开始守卫 · 晨露小径</span><i aria-hidden="true">›</i>
             </button>
             <button id="btn-continue" class="btn btn-continue hidden">
               <span class="continue-main">继续上次征程</span>
@@ -49,13 +49,15 @@
           </div>
 
           <div class="menu-links">
+            <button id="btn-levels" class="text-btn">选择关卡</button>
+            <span class="dot">·</span>
             <button id="btn-help" class="text-btn">玩法说明</button>
             <span class="dot">·</span>
             <a id="link-codex" class="text-btn" href="图鉴.html" target="_blank" rel="noopener">植物图鉴</a>
             <span class="dot">·</span>
             <button id="btn-menu-sound" class="text-btn">音效：开</button>
           </div>
-          <div class="menu-foot"><span class="version-dot"></span>v1.3 · 无需联网 · 自动保存进度</div>
+          <div class="menu-foot"><span class="version-dot"></span>v1.4 · 无需联网 · 自动保存进度</div>
         </div>
         <div class="menu-corner-note">原创手绘风 · 离线可玩</div>
       </section>
@@ -116,7 +118,7 @@
 
         <div id="boss-bar" class="boss-bar hidden" aria-live="polite">
           <div class="boss-label">
-            <span>最终首领</span><strong>僵王机甲</strong><small id="boss-hp-text"></small>
+            <span>最终首领</span><strong id="boss-name">僵王机甲</strong><small id="boss-hp-text"></small>
           </div>
           <div class="boss-track"><div id="boss-fill"></div></div>
         </div>
@@ -176,11 +178,13 @@
 
   <script src="js/data.js"></script>
   <script src="js/art.js"></script>
+  <script src="js/art-farm.js"></script>
   <script src="js/sprites-plants.js"></script>
   <script src="js/sprites-nuts.js"></script>
   <script src="js/sprites-towers.js"></script>
   <script src="js/sprites-enemies.js"></script>
   <script src="js/sprites-fx.js"></script>
+  <script src="js/sprites-scene-towers.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/game.js"></script>
 </body>

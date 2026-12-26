@@ -10,8 +10,8 @@
     return;
   }
 
-  const TYPE_NAMES = { pea: '豌豆射手', snow: '寒冰射手', sun: '向日葵', nut: '坚果墙' };
-  const TYPE_ORDER = ['pea', 'snow', 'sun', 'nut'];
+  const TYPE_NAMES = { pea: '豌豆射手', snow: '寒冰射手', sun: '向日葵', nut: '坚果墙', bokchoy: '菜问塔（场景塔）', cabbage: '卷心菜投手塔（场景塔）' };
+  const TYPE_ORDER = ['pea', 'snow', 'sun', 'nut', 'bokchoy', 'cabbage'];
   const $ = function (id) { return document.getElementById(id); };
 
   function esc(v) {
@@ -45,12 +45,14 @@
     if (t.slowPct) bits.push('减速 ' + num(t.slowPct) + '% × ' + num(t.slowTime) + ' 秒');
     if (t.splash) bits.push('溅射 ' + num(t.splash) + ' px（次目标 65%）');
     if (t.novaRadius) bits.push('寒霜新星 ' + num(t.novaRadius) + ' px');
-    if (t.type === 'nut') bits.push('每座塔 3 名士兵 · 单人拦截 1 名');
+    if (t.type === 'nut' || t.type === 'bokchoy') bits.push('每座塔 3 名士兵 · 单人拦截 1 名');
+    if (t.type === 'bokchoy' && t.guard && t.guard.comboPct) bits.push('每次普攻 ' + t.guard.comboPct + '% 概率追加一次普攻');
+    if (t.type === 'cabbage' && t.bigChance) bits.push(num(t.bigChance * 100) + '% 概率巨型卷心菜 ' + num(t.bigDamage) + ' 伤害 · 眩晕 ' + num(t.bigStun) + ' 秒');
     return bits.join('；');
   }
 
   function plantCard(t) {
-    const nut = t.type === 'nut' && t.guard;
+    const nut = (t.type === 'nut' || t.type === 'bokchoy') && t.guard;
     const g = t.guard;
     let stats = '';
     if (nut) {
@@ -62,8 +64,9 @@
       stats += stat('单人 DPS', num(g.dps));
       stats += stat('单人护甲', num(g.armor));
       stats += stat('复活', num(g.respawn) + ' 秒');
-      stats += stat('单人反伤', g.thornsPct + '%');
+      stats += stat('单人反伤', t.type === 'nut' ? g.thornsPct + '%' : '—');
       stats += stat('单人震地', g.slam ? num(g.slam) + ' / ' + num(g.slamInterval) + ' 秒' : '—');
+      stats += stat('连击概率', t.type === 'bokchoy' && g.comboPct ? g.comboPct + '% 追加普攻' : '—');
       stats += stat('单人拦截', '1 名');
     } else {
       stats += stat('射程', num(t.range) + ' px');
@@ -75,13 +78,18 @@
         stats += stat('每次产金', num(t.coinAmount) + ' 金币');
         stats += stat('产金间隔', num(t.coinInterval) + ' 秒（' + num(t.coinPerSec, 3) + ' 金/秒）');
       } else {
-        stats += stat('攻击目标', '地对空');
+        stats += stat('攻击目标', t.type === 'cabbage' ? '地面 · 范围溅射' : '地对空');
       }
     }
     const special = towerSpecial(t);
-    const price = t.tier === 1
-      ? '<b>建造 ' + esc(t.cost) + '</b><small>累计投入 ' + esc(t.cumulative) + ' 金币</small>'
-      : '<b>升级 ' + esc(t.cost) + '</b><small>累计投入 ' + esc(t.cumulative) + ' 金币</small>';
+    const scene = t.type === 'bokchoy' || t.type === 'cabbage';
+    const price = scene
+      ? (t.tier === 1
+        ? '<b>场景塔</b><small>开局自带 · 不可建造 / 不可铲除</small>'
+        : '<b>升级 ' + esc(t.cost) + '</b><small>累计升级 ' + esc(t.cumulative) + ' 金币</small>')
+      : (t.tier === 1
+        ? '<b>建造 ' + esc(t.cost) + '</b><small>累计投入 ' + esc(t.cumulative) + ' 金币</small>'
+        : '<b>升级 ' + esc(t.cost) + '</b><small>累计投入 ' + esc(t.cumulative) + ' 金币</small>');
     return '<article class="plant-card' + (t.tier === 1 ? ' is-base' : '') + '">' +
       '<div class="card-top">' +
         '<span class="tower-icon"><canvas data-tower="' + esc(towerHref(t)) + '" aria-hidden="true"></canvas></span>' +
@@ -116,8 +124,9 @@
   function renderSquad() {
     const sq = DATA.squad;
     const facts = [
-      [sq.count + ' 人', '每座坚果塔的独立士兵数'],
-      ['1/3', '单人生命、攻击、震地伤害约为旧卫兵的三分之一'],
+      [sq.count + ' 人', '每座坚果塔 / 菜问塔的独立士兵数'],
+      ['1/3', '坚果单人生命、攻击、震地伤害约为旧卫兵的三分之一'],
+      ['8 秒', '所有坚果士兵与菜问士兵统一复活时间'],
       [sq.interceptRadius + ' px', '每名士兵主动拦截的半径'],
       [sq.spacing + ' px', '沿道路排列的队形间距'],
       [sq.regenPerSoldier + ' HP/s', '无目标时单人自然回复'],
@@ -151,6 +160,7 @@
     const hs = [
       ['生命', num(h.maxHp)], ['攻击', num(h.damage)], ['攻击间隔', num(h.interval) + ' 秒'],
       ['单体 DPS', num(h.damage / h.interval)], ['射程', num(h.range) + ' px'], ['移速', num(h.speed) + ' px/s'],
+      ['三连发', pct(h.tripleChance || 0) + ' · ' + (h.tripleCount || 3) + ' 发'],
       ['重生', num(h.respawn) + ' 秒'], ['自然回复', num(h.regen) + ' HP/s'], ['拦截上限', num(h.blockLimit) + ' 名']
     ];
     $('hero-stats').innerHTML = hs.map(function (s) {
@@ -195,7 +205,8 @@
     const t = DATA.totals;
     $('economy-card').innerHTML = '<strong>' + esc(t.availableWithoutSunflowerNormal) + ' 金币</strong>' +
       '<p>标准档全部击杀并拿满清波奖励：初始 ' + esc(t.startGoldNormal) + ' + 击杀 ' + esc(t.killGoldAll) + ' + 清波 ' + esc(t.bonusTotal) + '（不含向日葵产金）。</p>' +
-      '<p>全部击杀包括 ' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼；自本版起向日葵产金再减半，金币更紧。</p>' +
+      '<p>晨露小径：' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼。金穗农庄会额外出现史莱姆分裂出的两只小史莱姆，以及舞王每 8 秒召来的四只僵尸。</p>' +
+      (DATA.levels && DATA.levels[1] ? '<p><b>金穗农庄经济：</b>标准档全部击杀并拿满清波奖励（含预计小史莱姆与舞王召唤）约 <b>' + esc(DATA.levels[1].totals.availableWithoutSunflowerNormal) + ' 金币</b>，初始 ' + esc(DATA.levels[1].totals.startGoldNormal) + ' + 击杀 ' + esc(DATA.levels[1].totals.killGoldAll) + ' + 清波 ' + esc(DATA.levels[1].totals.bonusTotal) + '。两座场景塔开局自带，不占初始金币。</p>' : '') +
       '<p><b>提前叫波：</b>只有第一波开始前有 15 秒准备，之后没有单独准备阶段。当前波的僵尸全部出场后即可叫下一波，不必清完全场。最后一只出场后的 ' + esc(DATA.earlyCall.window) + ' 秒内，每提前 1 秒奖励 ' + esc(DATA.earlyCall.rate) + ' 金币（立即叫波最多 ' + esc(DATA.earlyCall.max) + '）；倒计时结束时仍未叫波，下一波会自动开始且不给奖励。即使当前波已清空，也沿用当前波剩余的奖励窗；未清完的僵尸会留在场上，与下一波叠加。</p>';
   }
 

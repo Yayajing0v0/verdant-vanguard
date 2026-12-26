@@ -20,6 +20,10 @@ try {
     await session.key('1', 'Digit1', 49); await sleep(150);
     s = await state(session);
     assert.equal(s.towers[0].branch, 'gold'); assert.equal(s.towers[0].level, 2); assert.equal(s.gold, 70);
+    // upgrading auto-closes the popover, so reopen the tower before trying the next key upgrade
+    assert.equal(await ev(`document.getElementById('popover').classList.contains('hidden')`), true);
+    await session.clickLogical(595, 375); await sleep(150);
+    assert.equal(await ev(`window.__VERDANT_DEBUG__.state.run.selectedSlot`), 0);
     // key 1 again insufficient for L3 -> remains L2, toast appears
     await session.key('1', 'Digit1', 49); await sleep(150);
     s = await state(session);

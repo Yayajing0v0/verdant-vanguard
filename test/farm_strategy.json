@@ -1,0 +1,15 @@
+[
+  ["build",8,"sun"], ["build",0,"sun"], ["build",6,"pea"], ["build",10,"pea"],
+  ["up",13,"path",2], ["up",13,"path",3],
+  ["up",8,"gold",2], ["up",8,"gold",3],
+  ["up",12,"path",2], ["up",12,"path",3],
+  ["up",0,"gold",2], ["up",0,"gold",3],
+  ["build",1,"snow"], ["up",1,"melon",2], ["up",1,"melon",3],
+  ["build",11,"snow"], ["up",11,"shroom",2], ["up",11,"shroom",3],
+  ["build",2,"pea"], ["up",2,"rapid",2], ["up",2,"rapid",3],
+  ["build",3,"pea"], ["up",3,"fire",2], ["up",3,"fire",3],
+  ["build",4,"nut"], ["up",4,"iron",2], ["up",4,"iron",3],
+  ["build",5,"nut"], ["up",5,"spiky",2], ["up",5,"spiky",3],
+  ["build",9,"sun"], ["up",9,"gold",2], ["up",9,"gold",3],
+  ["build",7,"snow"], ["up",7,"melon",2], ["up",7,"melon",3]
+]
