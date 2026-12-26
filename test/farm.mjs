@@ -32,6 +32,9 @@ try {
       hero: { hp: D.HERO.maxHp, chance: D.HERO.tripleChance, count: D.HERO.tripleCount },
       respawns: respawns,
       enemies: Object.keys(D.ENEMIES),
+      hp: Object.fromEntries(Object.keys(D.ENEMIES).map(k=>[k,D.ENEMIES[k].hp])),
+      cherry: D.SKILLS.cherry.damage,
+      sceneSlots: D.LEVELS.farm.slots.filter(s=>s.scene).map(s=>({type:s.sceneType,x:s.x,y:s.y,slot:D.LEVELS.farm.slots.indexOf(s)})),
       slime: D.ENEMIES.slime, slimelet: D.ENEMIES.slimelet, dancer: D.ENEMIES.dancer,
       costs: { bok: D.TOWERS.bokchoy.branches[0].levels.map(l=>l.cost), cab: D.TOWERS.cabbage.branches[0].levels.map(l=>l.cost) },
       scene: [D.getTowerStats('bokchoy',null,1), D.getTowerStats('bokchoy','path',2), D.getTowerStats('bokchoy','path',3),
@@ -51,15 +54,20 @@ try {
   assert.equal(data.enemies.length, 11);
   assert.equal(data.slime.hp, 200); assert.equal(data.slime.speed, 50); assert.equal(data.slime.leak, 3); assert.equal(data.slime.gold, 8);
   assert.equal(data.slimelet.hp, 100); assert.equal(data.slimelet.speed, 80); assert.equal(data.slimelet.leak, 1); assert.equal(data.slimelet.gold, 8); assert.deepEqual(data.slimelet.melee, { damage: 20, interval: 1.0 });
-  assert.equal(data.dancer.hp, 5200); assert.equal(data.dancer.speed, 22); assert.equal(data.dancer.armor, 0); assert.equal(data.dancer.gold, 120); assert.equal(data.dancer.leak, 30);
+  assert.deepEqual(data.slimelet.deathBlast, { radius: 52, damage: 20, trueDamage: true });
+  assert.deepEqual(data.hp, { basic:80, cone:150, runner:100, bucket:300, balloon:100, allstar:500, imp:60, boss:5200, slime:200, slimelet:100, dancer:6000 });
+  assert.equal(data.cherry, 200);
+  assert.equal(data.dancer.hp, 6000); assert.equal(data.dancer.speed, 22); assert.equal(data.dancer.armor, 6); assert.equal(data.dancer.gold, 120); assert.equal(data.dancer.leak, 30);
   assert.deepEqual(data.dancer.melee, { damage: 38, interval: 0.9 });
-  assert.deepEqual(data.dancer.summonTypes.slice().sort(), ['allstar','balloon','basic','bucket','cone','runner','slime']);
+  assert.equal(data.dancer.danceInterval, 6); assert.equal(data.dancer.dancePause, 1);
+  assert.deepEqual(data.dancer.danceSummons, [{ type:'allstar', count:3 }, { type:'slime', count:3 }]);
+  assert.deepEqual(data.sceneSlots, [{type:'bokchoy',x:1000,y:345,slot:12},{type:'cabbage',x:312,y:362,slot:13}]);
   assert.deepEqual([data.scene[0].guardMaxHp, data.scene[0].guardDamage, data.scene[0].guardInterval, data.scene[0].guardArmor, data.scene[0].range], [50,4,0.6,0,135]);
   assert.deepEqual([data.scene[1].guardMaxHp, data.scene[1].guardDamage, data.scene[1].guardInterval, data.scene[1].guardArmor, data.scene[1].comboChance], [80,6,0.5,2,0]);
   assert.deepEqual([data.scene[2].guardMaxHp, data.scene[2].guardDamage, data.scene[2].guardInterval, data.scene[2].guardArmor, data.scene[2].comboChance], [120,9,0.5,2,0.4]);
-  assert.deepEqual([data.scene[3].range, data.scene[3].damage, data.scene[3].interval, data.scene[3].splash], [200,40,1.5,60]);
-  assert.deepEqual([data.scene[4].range, data.scene[4].damage, data.scene[4].splash], [225,65,70]);
-  assert.deepEqual([data.scene[5].range, data.scene[5].damage, data.scene[5].splash, data.scene[5].bigChance, data.scene[5].bigDamage, data.scene[5].bigStun], [250,90,80,0.2,100,1]);
+  assert.deepEqual([data.scene[3].range, data.scene[3].damage, data.scene[3].interval, data.scene[3].splash], [200,40,2,60]);
+  assert.deepEqual([data.scene[4].range, data.scene[4].damage, data.scene[4].interval, data.scene[4].splash], [225,65,2,70]);
+  assert.deepEqual([data.scene[5].range, data.scene[5].damage, data.scene[5].interval, data.scene[5].splash, data.scene[5].bigChance, data.scene[5].bigDamage, data.scene[5].bigStun], [250,90,2,80,0.2,100,0.5]);
   assert.deepEqual(data.costs, { bok: [160,260], cab: [200,300] });
 
   // ---------- 2. Level select UI, then start level 2 via a real click ----------
@@ -95,7 +103,8 @@ try {
   assert.ok(scenePop1.opts[0].includes('二阶') && scenePop1.opts[0].includes('160'));
   assert.equal(scenePop1.sell, false, 'scene towers must not expose a sell button');
   assert.equal(scenePop1.sub, '场景塔');
-  assert.ok(scenePop1.width <= 340, 'upgrade popover should be even narrower now');
+  assert.equal(scenePop1.width, 244, 'single-option scene tower popover should use the narrow 244px width');
+  assert.ok(scenePop1.cls.includes('is-narrow'));
   await ev(`document.querySelector('#popover [data-opt="0"]').click()`); await sleep(180);
   const sceneAfter1 = await ev(`(() => { const d=window.__VERDANT_DEBUG__, r=d.state.run, t=r.towers.find(t=>t.type==='bokchoy'); return {hidden:document.getElementById('popover').classList.contains('hidden'), level:t.level, branch:t.branch, gold:r.gold, hp:t.guards[0].maxHp, dmg:d.state.run.towers.find(t=>t.type==='bokchoy').guards.length?window.VGData.getTowerStats('bokchoy',t.branch,t.level).guardDamage:0, g:t.guards.map(g=>({hp:g.hp,maxHp:g.maxHp})), nextCost:window.VGData.getTowerStats('bokchoy',t.branch,t.level)&&window.VGData.TOWERS.bokchoy.branches[0].levels[1].cost}; })()`);
   console.log('bokchoy after L2', JSON.stringify(sceneAfter1));
@@ -106,6 +115,7 @@ try {
   const scenePop2 = await ev(`(() => { const p=document.getElementById('popover'); return {hidden:p.classList.contains('hidden'), opts:Array.from(p.querySelectorAll('[data-opt]')).map(b=>b.innerText.replace(/\\s+/g,' ')), sell:!!p.querySelector('.pop-sell'), width:p.offsetWidth}; })()`);
   console.log('bokchoy pop L2', JSON.stringify(scenePop2));
   assert.equal(scenePop2.hidden, false); assert.equal(scenePop2.opts.length, 1); assert.ok(scenePop2.opts[0].includes('260') && scenePop2.opts[0].includes('三阶'));
+  assert.equal(scenePop2.width, 244);
   await ev(`document.querySelector('#popover [data-opt="0"]').click()`); await sleep(180);
   const sceneAfter2 = await ev(`(() => { const d=window.__VERDANT_DEBUG__, r=d.state.run, t=r.towers.find(t=>t.type==='bokchoy'), D=window.VGData; const st=D.getTowerStats(t.type,t.branch,t.level); return {hidden:document.getElementById('popover').classList.contains('hidden'), level:t.level, gold:r.gold, st:{hp:st.guardMaxHp,dmg:st.guardDamage,interval:st.guardInterval,armor:st.guardArmor,comboChance:st.comboChance,respawn:st.guardRespawn,range:st.range}, guards:t.guards.map(g=>({hp:g.hp,maxHp:g.maxHp})), sell:d.sell(t.id), count:r.towers.length, buildScene:d.build(12,'pea',true)}; })()`);
   console.log('bokchoy after L3', JSON.stringify(sceneAfter2));
@@ -117,6 +127,7 @@ try {
   const scenePopMax = await ev(`(() => { const p=document.getElementById('popover'); return {hidden:p.classList.contains('hidden'), text:p.innerText.replace(/\\s+/g,' '), sell:!!p.querySelector('.pop-sell'), footer:!!p.querySelector('.pop-footer'), width:p.offsetWidth}; })()`);
   console.log('bokchoy max pop', JSON.stringify(scenePopMax));
   assert.equal(scenePopMax.hidden, false); assert.ok(scenePopMax.text.includes('已达最高形态')); assert.equal(scenePopMax.sell, false); assert.equal(scenePopMax.footer, false);
+  assert.equal(scenePopMax.width, 228, 'final-form popover should use the 228px final width');
   await session.key('Escape', 'Escape', 27); await sleep(80);
 
   // Cabbage scene tower upgrades (debug, same upgradeTower path): 200 / 300, range/damage/splash/big stun.
@@ -125,7 +136,7 @@ try {
   assert.equal(cabUp.ok1, true); assert.equal(cabUp.ok2, true); assert.equal(cabUp.c1, 200); assert.equal(cabUp.c2, 300);
   assert.equal(cabUp.mid.level, 2); assert.deepEqual([cabUp.mid.range, cabUp.mid.damage, cabUp.mid.gold], [225, 65, 2800]);
   assert.equal(cabUp.level, 3); assert.equal(cabUp.gold, 2500);
-  assert.deepEqual(cabUp.st, {range:250,damage:90,interval:1.5,splash:80,bigChance:0.2,bigDamage:100,bigStun:1});
+  assert.deepEqual(cabUp.st, {range:250,damage:90,interval:2,splash:80,bigChance:0.2,bigDamage:100,bigStun:0.5});
   assert.equal(cabUp.sell, 0, 'scene cabbage cannot be sold'); assert.equal(cabUp.fixed, true);
 
   // ---------- 4. Hero 150 HP and 25% triple-pea attack ----------
@@ -202,37 +213,63 @@ try {
   assert.equal(slime.after.total, slime.before.total + 2, 'two summoned slimelets must be added to the tracked count');
   assert.equal(slime.after.kills, 1);
 
-  // ---------- 6. Dancer boss: stops 1s to summon 4 random zombies every 8s, wave count grows ----------
+  // ---------- 5b. Small slime death blast: 20 true damage to nearby guard + hero (ignores armor) ----------
+  const blast = await ev(`(() => {
+    const d=window.__VERDANT_DEBUG__, r=d.state.run, D=window.VGData;
+    r.prepTimer=99999; r.enemies=[]; r.projectiles=[]; r.waveStates=[]; r.waveTotal=0; r.waveResolved=0; r.kills=0;
+    r.towers.forEach(t=>{ t.cd=999; (t.guards||[]).forEach(g=>{ g.dead=true; g.respawnT=99999; }); });
+    const bok=r.towers.find(t=>t.type==='bokchoy');
+    const g=bok.guards[0];
+    const st=D.getTowerStats(bok.type,bok.branch,bok.level);
+    const e=d.spawn('slimelet','B',1150);
+    const h=r.hero;
+    h.dead=false; h.hp=h.maxHp=150; h.respawnT=0; h.moving=false; h.target=null; h.stunT=0;
+    h.x=e.x-18; h.y=e.y;
+    g.dead=false; g.respawnT=0; g.hp=80; g.maxHp=st.guardMaxHp; g.x=e.x+10; g.y=e.y; g.cd=999; g.stunT=0;
+    const before={hero:h.hp,guard:g.hp,guardArmor:st.guardArmor,guardMax:g.maxHp};
+    d.hurt(e.id,999999);
+    return {before, after:{hero:h.hp,guard:g.hp,guardDead:g.dead,heroDead:h.dead}, blast:D.ENEMIES.slimelet.deathBlast, radius:D.ENEMIES.slimelet.deathBlast.radius};
+  })()`);
+  console.log('slimelet blast', JSON.stringify(blast));
+  assert.deepEqual(blast.blast, {radius:52,damage:20,trueDamage:true});
+  assert.equal(blast.radius, 52);
+  assert.equal(blast.before.guardArmor, 2);
+  assert.equal(blast.after.guard, 60, '20 true damage ignores the guard armor (80 → 60, not 78)');
+  assert.equal(blast.after.hero, 130, 'hero also takes 20 true damage within 52px');
+  assert.equal(blast.after.guardDead, false); assert.equal(blast.after.heroDead, false);
+
+  // ---------- 6. Dancer boss: 6000 HP / 6 armor; every 6s of walking stops 1s to summon 3 allstars + 3 slimes ----------
   const dancer = await ev(`(() => {
     const d=window.__VERDANT_DEBUG__, r=d.state.run, D=window.VGData;
     r.prepTimer=99999; r.enemies=[]; r.projectiles=[]; r.waveStates=[]; r.waveTotal=0; r.waveResolved=0; r.kills=0;
     r.towers.forEach(t=>{ t.cd=999; (t.guards||[]).forEach(g=>{g.dead=true; g.respawnT=99999;}); });
     const h=r.hero; h.dead=true; h.respawnT=99999; h.hp=0;
-    const boss=d.spawn('dancer','A',0); boss.hp=boss.maxHp=200000;
-    d.tick(8.1);
+    const boss=d.spawn('dancer','A',0); const cfgHp=boss.maxHp; boss.hp=boss.maxHp=200000;
+    d.tick(6.1);
     const stop={d:+boss.d.toFixed(2), danceT:+boss.danceT.toFixed(2), danceCd:+boss.danceCd.toFixed(2), enemies:r.enemies.filter(e=>!e.dead).length, total:r.waveTotal, types:r.enemies.filter(e=>!e.dead && e.id!==boss.id).map(e=>e.type)};
     const d0=boss.d;
     d.tick(0.5);
     const during={d:+boss.d.toFixed(2), danceT:+boss.danceT.toFixed(2), delta:+(boss.d-d0).toFixed(2)};
     d.tick(0.8);
     const after={d:+boss.d.toFixed(2), danceT:+boss.danceT.toFixed(2), danceCd:+boss.danceCd.toFixed(2), delta:+(boss.d-d0).toFixed(2)};
-    return {stop, during, after, bossId:r.bossId === boss.id, summonTypes:D.ENEMIES.dancer.summonTypes, cfg:{interval:D.ENEMIES.dancer.danceInterval,pause:D.ENEMIES.dancer.dancePause,count:D.ENEMIES.dancer.danceSummonCount}};
+    return {stop, during, after, bossId:r.bossId === boss.id, armor:boss.armor, maxHp:cfgHp, summons:D.ENEMIES.dancer.danceSummons, cfg:{interval:D.ENEMIES.dancer.danceInterval,pause:D.ENEMIES.dancer.dancePause}};
   })()`);
   console.log('dancer', JSON.stringify(dancer));
-  assert.equal(dancer.cfg.interval, 8); assert.equal(dancer.cfg.pause, 1); assert.equal(dancer.cfg.count, 4);
+  assert.equal(dancer.cfg.interval, 6); assert.equal(dancer.cfg.pause, 1);
+  assert.equal(dancer.maxHp, 6000); assert.equal(dancer.armor, 6);
+  assert.deepEqual(dancer.summons, [{type:'allstar',count:3},{type:'slime',count:3}]);
   assert.equal(dancer.bossId, true);
-  assert.equal(dancer.stop.enemies, 5, 'boss + four summoned zombies');
-  assert.equal(dancer.stop.types.length, 4);
-  assert.ok(dancer.stop.types.every(t => dancer.summonTypes.includes(t)), 'summons must come from the seven-type pool');
+  assert.equal(dancer.stop.enemies, 7, 'boss + 3 allstars + 3 slimes');
+  assert.deepEqual(dancer.stop.types.slice().sort(), ['allstar','allstar','allstar','slime','slime','slime']);
   assert.ok(dancer.stop.danceT > 0.5, 'boss should be in a 1s dance/summon stop');
-  assert.ok(dancer.stop.d > 150 && dancer.stop.d < 190, 'boss should have walked about 8 seconds before the stop');
-  assert.equal(dancer.stop.total, 4, 'summoned minions must count toward the wave total');
+  assert.ok(dancer.stop.d > 115 && dancer.stop.d < 145, 'boss should have walked about 6 seconds before the stop');
+  assert.equal(dancer.stop.total, 6, 'six summoned minions must count toward the wave total');
   assert.ok(Math.abs(dancer.during.delta) < 0.2, 'boss must not move while dancing');
   assert.ok(dancer.during.danceT > 0, 'dance stop should last about one second');
   assert.ok(dancer.after.delta > 3, 'boss should resume walking after the pause');
   assert.ok(dancer.after.danceT === 0);
 
-  // ---------- 7. Cabbage-pult L3: forced 20% big cabbage does 100 damage, splash and 1s stun ----------
+  // ---------- 7. Cabbage-pult L3: 2s interval; forced 20% big cabbage does 100 dmg, splash and 0.5s stun ----------
   const cabbage = await ev(`(() => {
     const d=window.__VERDANT_DEBUG__, r=d.state.run, D=window.VGData;
     r.prepTimer=99999; r.enemies=[]; r.projectiles=[]; r.waveStates=[]; r.waveTotal=0; r.waveResolved=0; r.kills=0;
@@ -241,22 +278,26 @@ try {
     const cab=r.towers.find(t=>t.type==='cabbage');
     d.gold(3000); d.upgrade(cab.id,'path',false); d.upgrade(cab.id,'path',false);
     cab.cd=0; cab.coinCd=0;
-    const near=D.nearestOnPaths(1000,345);
+    const cabSlot=r.towers.find(t=>t.type==='cabbage')?D.SLOTS.find(s=>s.scene && s.sceneType==='cabbage'):null;
+    const near=D.nearestOnPaths(cabSlot.x,cabSlot.y);
     const e1=d.spawn('bucket',near.route,near.d-8), e2=d.spawn('bucket',near.route,near.d+8);
     e1.hp=e1.maxHp=1000; e2.hp=e2.maxHp=1000;
     const before={e1:e1.hp,e2:e2.hp};
     const oldRandom=Math.random; Math.random=function(){ return 0.05; };
     d.tick(0.5);
     Math.random=oldRandom;
-    return {near:{route:near.route,d:+near.d.toFixed(1),dist:+Math.hypot(near.x-1000,near.y-345).toFixed(1)}, tower:{level:cab.level,range:D.getTowerStats(cab.type,cab.branch,cab.level).range,bigChance:D.getTowerStats(cab.type,cab.branch,cab.level).bigChance}, before, after:{e1:e1.hp,e2:e2.hp,stun1:e1.stunT,stun2:e2.stunT,dead1:e1.dead,dead2:e2.dead}, projectiles:r.projectiles.map(p=>({kind:p.kind,big:p.big,damage:p.damage,splash:p.splash,stunTime:p.stunTime,bigScale:p.bigScale})), enemies:r.enemies.filter(e=>!e.dead).length};
+    return {near:{route:near.route,d:+near.d.toFixed(1),dist:+Math.hypot(near.x-cabSlot.x,near.y-cabSlot.y).toFixed(1)}, tower:{level:cab.level,range:D.getTowerStats(cab.type,cab.branch,cab.level).range,bigChance:D.getTowerStats(cab.type,cab.branch,cab.level).bigChance,interval:D.getTowerStats(cab.type,cab.branch,cab.level).interval,cd:+cab.cd.toFixed(2)}, before, after:{e1:e1.hp,e2:e2.hp,stun1:e1.stunT,stun2:e2.stunT,dead1:e1.dead,dead2:e2.dead}, enemies:r.enemies.filter(e=>!e.dead).length};
   })()`);
   console.log('cabbage big', JSON.stringify(cabbage));
   assert.equal(cabbage.tower.level, 3);
   assert.equal(cabbage.tower.range, 250);
   assert.equal(cabbage.tower.bigChance, 0.2);
+  assert.equal(cabbage.tower.interval, 2);
+  assert.ok(cabbage.tower.cd > 1.2, 'a 2s attack interval should leave the tower on cooldown after 0.5s');
   assert.ok(cabbage.after.e1 < cabbage.before.e1 && cabbage.after.e2 < cabbage.before.e2, 'both clustered buckets should take splash damage');
   assert.equal(Math.round(cabbage.before.e1 - cabbage.after.e1) + Math.round(cabbage.before.e2 - cabbage.after.e2) > 100, true);
   assert.ok(cabbage.after.stun1 > 0 && cabbage.after.stun2 > 0, 'the big cabbage should stun every enemy it splashes');
+  assert.ok(cabbage.after.stun1 <= 0.5 && cabbage.after.stun2 <= 0.5, 'the big-cabbage AoE stun is 0.5s, not 1s');
 
   // ---------- 8. Back to camp -> level select can switch to level 1 ----------
   await ev(`(() => { const d=window.__VERDANT_DEBUG__; d.camp(); localStorage.removeItem('verdant_save_v5'); d.state.pendingSave=null; d.refreshMenu(); return true; })()`); await sleep(250);

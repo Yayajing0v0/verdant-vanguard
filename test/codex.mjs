@@ -18,13 +18,15 @@ try {
   await session.waitFor(`document.documentElement.getAttribute('data-codex-ready') === '1'`, 15000);
   await sleep(200);
   const info = await ev(`(() => {
-    const q=s=>Array.from(document.querySelectorAll(s));
+    const q=(s,root)=>Array.from((root||document).querySelectorAll(s));
     const canvasPixels = q('.tower-icon canvas').map(c=>{ try { const x=c.getContext('2d'); const d=x.getImageData(0,0,c.width,c.height).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>8) n++; return n; } catch(e){ return -1; } });
     return {
       version: (document.getElementById('codex-version')||{}).textContent,
       plantGroups: q('.plant-group').length, plantCards: q('.plant-card').length,
       enemyCards: q('.enemy-card').length, skillCards: q('.skill-card').length,
       squadRows: q('#squad-table tbody tr').length,
+      treeInfo: q('.plant-tree').map(t=>({type:t.getAttribute('data-tree'), cols:{base:q('.tree-base .plant-card',t).map(c=>c.querySelector('h4').textContent), mid:q('.tree-mid-0 .plant-card,.tree-mid-1 .plant-card',t).map(c=>c.querySelector('h4').textContent), final:q('.tree-final-0 .plant-card,.tree-final-1 .plant-card',t).map(c=>c.querySelector('h4').textContent)}, x:{base:Math.round(q('.tree-base .plant-card',t)[0].getBoundingClientRect().x), mid0:Math.round(q('.tree-mid-0 .plant-card',t)[0].getBoundingClientRect().x), mid1:Math.round(q('.tree-mid-1 .plant-card',t)[0].getBoundingClientRect().x), final0:Math.round(q('.tree-final-0 .plant-card',t)[0].getBoundingClientRect().x), final1:Math.round(q('.tree-final-1 .plant-card',t)[0].getBoundingClientRect().x)}})),
+      lineInfo: q('.plant-line').map(l=>({type:l.getAttribute('data-line'), names:q('.plant-card h4',l).map(e=>e.textContent)})),
       tinted: canvasPixels.length, emptyIcons: canvasPixels.filter(n=>n<100).length,
       texts: { peaCost: q('.plant-group[data-type="pea"] .price-line').map(e=>e.innerText.replace(/\\s+/g,' ')), squad: (document.getElementById('squad-facts')||{}).innerText||'', early: (document.getElementById('economy-card')||{}).innerText||'' },
       overflow: Array.from(document.querySelectorAll('.codex-main')).map(e=>e.scrollWidth>e.clientWidth+2),
@@ -39,6 +41,18 @@ try {
   assert.equal(info.skillCards, 2);
   assert.equal(info.squadRows, 8);
   assert.ok(info.tinted === 26 && info.emptyIcons === 0, 'every plant card should render a tower icon');
+  assert.deepEqual(info.treeInfo.map(t=>t.type), ['pea','snow','sun','nut']);
+  for (const tree of info.treeInfo) {
+    assert.equal(tree.cols.base.length, 1); assert.equal(tree.cols.mid.length, 2); assert.equal(tree.cols.final.length, 2);
+    assert.ok(tree.x.base < tree.x.mid0, 'base card should be left of the second-tier branches');
+    assert.ok(Math.abs(tree.x.mid0 - tree.x.mid1) <= 1, 'both second-tier branches share the middle column');
+    assert.ok(tree.x.mid0 < tree.x.final0, 'final forms should be to the right of the second-tier branches');
+    assert.ok(Math.abs(tree.x.final0 - tree.x.final1) <= 1, 'both final forms share the right column');
+  }
+  const peaTree = info.treeInfo.find(t=>t.type==='pea');
+  assert.deepEqual(peaTree.cols, {base:['豌豆射手'], mid:['双发射手','火焰豌豆'], final:['机枪射手','烈焰豌豆王']});
+  assert.deepEqual(info.lineInfo.map(l=>l.type), ['bokchoy','cabbage']);
+  assert.ok(info.lineInfo.every(l=>l.names.length === 3));
   assert.ok(info.texts.peaCost.some(t=>t.includes('升级 158')));
   assert.ok(info.texts.squad.includes('62 px'));
   assert.ok(info.texts.early.includes('提前叫波'));

@@ -64,6 +64,18 @@ try {
   await session.screenshot('screenshots/final/03-evolve.png');
   await session.key('Escape', 'Escape', 27); await sleep(120);
 
+  // 2→3 single-branch narrow popover and the even narrower final-form popover
+  await ev(`(() => { const d=window.__VERDANT_DEBUG__, r=d.state.run; const t=r.towers.find(x=>x.slot===9); if(t) d.upgrade(t.id,'melon',false); document.getElementById('toasts').innerHTML=''; const wb=document.getElementById('wave-banner'); if(wb) wb.classList.remove('is-show','is-boss'); return true; })()`);
+  await session.clickLogical(evolveSlot.x, evolveSlot.y); await sleep(220);
+  console.log('L2->L3 popover:', await ev(`(() => { const p=document.getElementById('popover'); return {w:p.offsetWidth, cls:p.className, text:p.innerText.replace(/\\s+/g,' ').slice(0,150)}; })()`));
+  await session.screenshot('screenshots/final/15-evolve-next.png');
+  await ev(`document.querySelector('#popover [data-opt="0"]').click()`); await sleep(170);
+  await session.clickLogical(evolveSlot.x, evolveSlot.y); await sleep(200);
+  await ev(`document.getElementById('toasts').innerHTML='';`);
+  await sleep(40);
+  await session.screenshot('screenshots/final/16-max-tower.png');
+  await session.key('Escape', 'Escape', 27); await sleep(120);
+
   // rally preview showcase for the three-soldier nut squad
   const rallyShot = await ev(`(() => {
     const dbg=window.__VERDANT_DEBUG__, r=dbg.state.run, D=window.VGData;
@@ -196,7 +208,7 @@ try {
   await sleep(180);
   await session.screenshot('screenshots/final/12-codex-sticky.png');
   console.log('ERRORS', JSON.stringify(session.errors));
-  console.log('captured final screenshots 01-05, 07, 09-14; 06-victory and 08-gallery come from the other runs');
+  console.log('captured final screenshots 01-05, 07, 09-16; 06-victory and 08-gallery come from the other runs');
 } catch (e) {
   console.error('FINAL CAPTURE FAILED', e);
   console.error('ERRORS', JSON.stringify(session.errors));

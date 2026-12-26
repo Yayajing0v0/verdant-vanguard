@@ -528,7 +528,7 @@
           type: 'cherryMark', x: Number(e.x) || 0, y: Number(e.y) || 0,
           r: Number(e.r) || 150, age: age, dur: Number(e.dur) || 0.5,
           fuse: Number(e.fuse) || Number(e.dur) || 0.5, layer: 'front',
-          damage: Number(e.damage) || 260, bossMul: Number(e.bossMul) || 1.25,
+          damage: Number(e.damage) || 200, bossMul: Number(e.bossMul) || 1.25,
           seed: e.seed || 1
         });
       });
@@ -718,8 +718,8 @@
     imp: '僵王召唤了小鬼！'
     ,
     slime: '新僵尸：史莱姆僵尸 — 倒下后会分裂成两只更快、更痛的小史莱姆！',
-    slimelet: '小史莱姆僵尸出现了 — 血少但攻击翻倍，小心别漏过。',
-    dancer: '舞王僵尸登场 — 每走 8 秒会停下 1 秒，随机召唤四只僵尸。'
+    slimelet: '小史莱姆僵尸出现了 — 死亡时会自爆，对附近守卫与阿豆造成 20 点真实伤害！',
+    dancer: '舞王僵尸登场 — 每走 6 秒会停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。'
   };
 
   function addEffect(run, type, x, y, fields) {
@@ -843,7 +843,7 @@
     if (cfg.boss) {
       run.bossId = id;
       AU.play('bossRoar');
-      if (type === 'dancer') showToast('舞王僵尸登场！每走 8 秒会停下召唤四只僵尸。', 'warn', 3200);
+      if (type === 'dancer') showToast('舞王僵尸登场！每走 6 秒会停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。', 'warn', 3200);
       else showToast('僵王机甲降临！小心它的震荡波与召唤。', 'warn', 3200);
     } else if (!run.seenTypes[type]) {
       if (!o.silent && ENEMY_INTROS[type]) showToast(ENEMY_INTROS[type], 'info', 3200);
@@ -883,6 +883,7 @@
     } else if (cfg.splitInto) {
       splitSlime(run, e);
     }
+    if (e.type === 'slimelet') explodeSlimelet(run, e);
   }
 
   function splitSlime(run, e) {
@@ -897,6 +898,42 @@
     addWaveEnemies(run, e.wave, count);
     addFloater(run, '分裂！', e.x, e.y - 44, '#c5f49b', 13);
     spawnBurst(run, e.x, e.y - 24, ['#9bd46a', '#c4ee8e', '#6fbf5b'], 8, { speed: 80, gravity: 160, size: 4, life: 0.45 });
+  }
+
+  function explodeSlimelet(run, e) {
+    const blast = (D.ENEMIES.slimelet || {}).deathBlast;
+    if (!blast) return;
+    const radius = blast.radius || 52;
+    const damage = blast.damage || 20;
+    let hits = 0;
+    // 真实伤害：无视守卫护甲，但只影响士兵与阿豆，不伤害塔体本身。
+    for (let i = 0; i < run.towers.length; i++) {
+      const tower = run.towers[i];
+      const guards = tower.guards || [];
+      for (let gi = 0; gi < guards.length; gi++) {
+        const g = guards[gi];
+        if (!g || g.dead) continue;
+        if (Math.hypot(g.x - e.x, g.y - e.y) <= radius) {
+          g.hp -= damage;
+          g.hitT = Math.max(g.hitT || 0, 0.15);
+          hits++;
+          if (g.hp <= 0) killGuard(run, tower, g);
+        }
+      }
+    }
+    const h = run.hero;
+    if (!h.dead && Math.hypot(h.x - e.x, h.y - e.y) <= radius) {
+      damageHero(run, damage);
+      hits++;
+    }
+    addEffect(run, 'sparkleRing', e.x, e.y - 10, {
+      r: radius, age: 0, dur: 0.42, layer: 'front',
+      color: 'rgba(186,243,117,.96)', dot: 'rgba(240,255,178,.97)', seed: e.id
+    });
+    spawnBurst(run, e.x, e.y - 20, ['#b7ee7d', '#7fca65', '#f2ffc1'], 10, { speed: 95, gravity: 130, size: 4, life: 0.45 });
+    addFloater(run, '自爆！', e.x, e.y - 44, '#d7ffab', 14);
+    if (hits > 0) addFloater(run, '-' + damage + ' 真实伤害', e.x, e.y - 68, '#ffd7a0', 13);
+    AU.playThrottled('pop', 70);
   }
 
   function leakEnemy(run, e) {
@@ -1573,30 +1610,37 @@
       boss.danceT = Math.max(0, boss.danceT - dt);
       return;
     }
-    // "每走 8 秒"：被拦截、被藤蔓缠住或被眩晕时不计入舞步计时。
+    // "每走 6 秒"：被拦截、被藤蔓缠住或被眩晕时不计入舞步计时。
     if (boss.rootT > 0 || boss.blocker || boss.stunT > 0) return;
     if (boss.danceCd == null) boss.danceCd = cfg.danceInterval || 8;
     boss.danceCd -= dt;
     if (boss.danceCd <= 0.00001) {
       boss.danceCd = cfg.danceInterval || 8;
       boss.danceT = cfg.dancePause || 1.0;
-      summonDancerMinions(run, boss, cfg.danceSummonCount || 4);
+      summonDancerMinions(run, boss);
     }
   }
 
-  function summonDancerMinions(run, boss, count) {
+  function summonDancerMinions(run, boss) {
     const cfg = D.ENEMIES.dancer;
-    const types = cfg.summonTypes || [];
+    const groups = cfg.danceSummons || [];
     const baseD = Math.max(4, boss.d - 30);
-    for (let i = 0; i < count; i++) {
-      const type = types[Math.floor(Math.random() * types.length)] || 'basic';
-      spawnEnemy(run, type, boss.route, Math.max(2, baseD - i * 22), { silent: true, wave: boss.wave });
+    let count = 0;
+    const names = [];
+    for (let g = 0; g < groups.length; g++) {
+      const group = groups[g];
+      if (!group || !D.ENEMIES[group.type]) continue;
+      names.push(group.count + ' 只' + D.ENEMIES[group.type].name);
+      for (let i = 0; i < group.count; i++) {
+        spawnEnemy(run, group.type, boss.route, Math.max(2, baseD - count * 22), { silent: true, wave: boss.wave });
+        count++;
+      }
     }
     addWaveEnemies(run, boss.wave, count);
     addEffect(run, 'sparkleRing', boss.x, boss.y - 8, { r: 96, age: 0, dur: 0.62, layer: 'front', color: 'rgba(234,144,255,.95)', dot: 'rgba(255,224,255,.96)', seed: boss.id });
     addFloater(run, '摇人！', boss.x, boss.y - 146, '#f5cdff', 20);
     AU.play('summon');
-    showToast('舞王僵尸停下舞步，召来了四只僵尸！', 'warn', 2200);
+    showToast('舞王僵尸停下舞步，召来了' + (names.length ? names.join('、') : '一群僵尸') + '！', 'warn', 2200);
   }
 
   function updateEnemies(run, dt) {
@@ -1779,7 +1823,7 @@
       const en = run.enemies[i];
       if (en.dead) continue;
       if (Math.hypot(en.x - e.x, en.y - e.y) <= R + 12) {
-        const raw = (e.damage || 260) * ((D.ENEMIES[en.type] || {}).boss ? (e.bossMul || 1) : 1);
+        const raw = (e.damage || 200) * ((D.ENEMIES[en.type] || {}).boss ? (e.bossMul || 1) : 1);
         damageEnemy(run, en, raw, { source: 'cherry' });
       }
     }
@@ -2232,7 +2276,7 @@
       sun: '定期产出金币；黄金路线滚经济，灼日路线兼顾输出与灼烧。',
       nut: '派出三名橡果士兵主动拦截地面僵尸。点击坚果塔的「设置集结点」，可在射程内的道路上自由移动整支小队。',
       bokchoy: '金穗农庄独占的场景塔：三名菜问士兵主动拦路，可升级两次；三阶每次普攻有 40% 概率追加一记连击。',
-      cabbage: '金穗农庄独占的远程场景塔：抛出的卷心菜会溅射整片尸群；三阶有 20% 概率扔出巨型卷心菜，造成 100 伤害并眩晕 1 秒。'
+      cabbage: '金穗农庄独占的远程场景塔，每 2 秒抛射一次：卷心菜会溅射整片尸群；三阶有 20% 概率扔出巨型卷心菜，造成 100 伤害并范围眩晕 0.5 秒。'
     };
     const plantCards = D.TOWER_ORDER.concat(['bokchoy', 'cabbage']).map(function (type) {
       const def = D.TOWERS[type];
@@ -2270,8 +2314,8 @@
       '<div class="help-keys" style="margin-top:7px;">' +
       '<div class="help-key-row"><span class="key-cap">气球</span><span>打到一半生命后气球会破裂并落地，之后可被卫兵、阿豆或藤蔓拦截。</span></div>' +
       '<div class="help-key-row"><span class="key-cap">僵王</span><span>会召唤小鬼，并周期性释放震荡波震晕附近的阿豆与卫兵。</span></div>' +
-      '<div class="help-key-row"><span class="key-cap">史莱姆</span><span>200 生命；倒下后分裂成两只小史莱姆。小史莱姆生命 100、攻击翻倍、速度 80，漏过扣 1 生命、击杀给 8 金币。</span></div>' +
-      '<div class="help-key-row"><span class="key-cap">舞王</span><span>金穗农庄最终首领，5200 生命、无护甲。每走 8 秒会停下 1 秒，随机召唤 4 只普通 / 路障 / 疾跑 / 铁桶 / 气球 / 橄榄球 / 史莱姆僵尸。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">史莱姆</span><span>200 生命；倒下后分裂成两只小史莱姆。小史莱姆生命 100、攻击翻倍、速度 80，漏过扣 1 生命、击杀给 8 金币；死亡时自爆，对 52 px 内的守卫与阿豆造成 20 点真实伤害。</span></div>' +
+      '<div class="help-key-row"><span class="key-cap">舞王</span><span>金穗农庄最终首领，6000 生命、6 护甲。每走 6 秒会停下 1 秒，固定召唤 3 只橄榄球僵尸和 3 只史莱姆僵尸。</span></div>' +
       '</div>' +
       '<div class="help-section-title">操作</div>' +
       '<div class="help-keys">' +
@@ -2945,6 +2989,10 @@
     if (tower) html = popTowerHTML(run, tower);
     else html = popBuildHTML(run, slotIndex);
     UI.popover.classList.toggle('is-tower', !!tower);
+    const singleOption = !!tower && State.popOptions.length <= 1;
+    const finalForm = !!tower && tower.level >= 3;
+    UI.popover.classList.toggle('is-narrow', singleOption);
+    UI.popover.classList.toggle('is-final', finalForm);
     UI.popover.innerHTML = html;
     UI.popover.classList.remove('hidden');
     paintIconCanvases(UI.popover);

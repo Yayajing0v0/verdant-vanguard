@@ -115,8 +115,9 @@ for (const [key, e] of Object.entries(D.ENEMIES)) {
     meleeDps: e.melee ? round(e.melee.damage / e.melee.interval) : 0,
     air: !!e.air, popAt: e.popAt || 0, boss: !!e.boss, desc: e.desc,
     splitInto: e.splitInto || null, splitCount: e.splitCount || 0,
-    summonTypes: e.summonTypes ? e.summonTypes.slice() : [],
-    danceInterval: e.danceInterval || 0, dancePause: e.dancePause || 0, danceSummonCount: e.danceSummonCount || 0
+    deathBlast: e.deathBlast ? Object.assign({}, e.deathBlast) : null,
+    danceSummons: e.danceSummons ? e.danceSummons.map(g => Object.assign({}, g)) : [],
+    danceInterval: e.danceInterval || 0, dancePause: e.dancePause || 0
   });
 }
 
@@ -135,28 +136,34 @@ function computeLevel(id, card) {
     const slimeIn = comp.find(c => c.type === 'slime');
     const slimeChildren = slimeIn ? slimeIn.count * (D.ENEMIES.slime.splitCount || 2) : 0;
     const slimeGold = slimeChildren * D.ENEMIES.slimelet.gold;
-    let summoned = 0, summonGold = 0;
+    let summoned = 0, summonGold = 0, summonChildren = 0;
     if (!farm && i === waves.length - 1) {
       summoned = 12;
       summonGold = summoned * D.ENEMIES.imp.gold;
     } else if (farm && i === waves.length - 1) {
-      // 舞王沿最长的路线走约 60 秒，每 8 秒停 1 秒：最多约 7 轮 × 4 只。
-      summoned = 7 * (D.ENEMIES.dancer.danceSummonCount || 4);
-      const pool = D.ENEMIES.dancer.summonTypes || [];
-      const avg = pool.reduce((sum, t) => {
-        const cfg = D.ENEMIES[t];
-        const kids = cfg.splitInto ? (cfg.splitCount || 2) * D.ENEMIES[cfg.splitInto].gold : 0;
-        return sum + cfg.gold + kids;
-      }, 0) / Math.max(1, pool.length);
-      summonGold = Math.round(summoned * avg);
+      // 舞王每走 6 秒停下 1 秒；按最长路线走完约 60 秒估算，最多约 10 轮。
+      const dancer = D.ENEMIES.dancer;
+      const longest = Math.max.apply(null, D.ROUTE_IDS.map(r => D.PATHS[r].total));
+      const cycles = Math.max(1, Math.floor((longest / dancer.speed) / (dancer.danceInterval || 6)));
+      const groups = dancer.danceSummons || [];
+      for (const g of groups) {
+        const cfg = D.ENEMIES[g.type];
+        summoned += cycles * g.count;
+        if (cfg.splitInto) {
+          const kids = cycles * g.count * (cfg.splitCount || 2);
+          summonChildren += kids;
+          summonGold += kids * D.ENEMIES[cfg.splitInto].gold;
+        }
+        summonGold += cycles * g.count * cfg.gold;
+      }
     }
     countInitial += count; killGoldInitial += baseKillGold; bonusTotal += w.bonus;
     slimeChildrenTotal += slimeChildren; summonedTotal += summoned; summonGoldTotal += summonGold;
     const waveKillGold = baseKillGold + slimeGold;
     outWaves.push({
       wave: i + 1, name: w.name, count,
-      slimeChildren, summoned,
-      countTotal: count + slimeChildren + summoned,
+      slimeChildren, summoned, summonChildren,
+      countTotal: count + slimeChildren + summoned + summonChildren,
       bonus: w.bonus, killGold: waveKillGold, summonGold,
       killGoldAll: waveKillGold + summonGold,
       totalGoldAll: waveKillGold + summonGold + w.bonus,
@@ -165,17 +172,18 @@ function computeLevel(id, card) {
       })
     });
   }
+  const summonChildrenTotal = outWaves.reduce((s, w) => s + (w.summonChildren || 0), 0);
   const killGoldAll = killGoldInitial + slimeChildrenTotal * D.ENEMIES.slimelet.gold + summonGoldTotal;
   const totals = {
     levelId: id, levelName: card.name,
-    countInitial, slimeChildrenTotal, summonedTotal,
-    countTotal: countInitial + slimeChildrenTotal + summonedTotal,
+    countInitial, slimeChildrenTotal, summonedTotal, summonChildrenTotal,
+    countTotal: countInitial + slimeChildrenTotal + summonedTotal + summonChildrenTotal,
     killGoldInitial, killGoldAll, summonGold: summonGoldTotal, bonusTotal,
     totalGoldAll: killGoldAll + bonusTotal,
     startGoldNormal: D.DIFFICULTIES.normal.startGold,
     availableWithoutSunflowerNormal: D.DIFFICULTIES.normal.startGold + killGoldAll + bonusTotal,
     summonNote: farm
-      ? '按舞王最多约 7 轮召唤、每轮 4 只的期望击杀金币估算；实际以随机召唤为准'
+      ? '按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆（并各分裂 2 只小史莱姆）估算；实际以击杀时机为准'
       : '含僵王三阶段共 12 只小鬼'
   };
   return {

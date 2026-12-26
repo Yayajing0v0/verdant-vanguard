@@ -195,8 +195,8 @@
   const FARM_SPAWN_BOTTOM = { x: 1200, y: 520, name: '南口' };
   const FARM_JUNCTION_E = { x: 900, y: 345 };
   const FARM_JUNCTION_W = { x: 430, y: 362 };
-  const FARM_SCENE_BOKCHOY = { x: 312, y: 362, name: '菜问塔' };
-  const FARM_SCENE_CABBAGE = { x: 1000, y: 345, name: '卷心菜投手塔' };
+  const FARM_SCENE_BOKCHOY = { x: 1000, y: 345, name: '菜问塔' };
+  const FARM_SCENE_CABBAGE = { x: 312, y: 362, name: '卷心菜投手塔' };
   const FARM_FIELD = { x: 660, y: 350, rx: 62, ry: 52 };
 
   const FARM_ARM_TOP = [
@@ -245,8 +245,8 @@
     { x: 830, y: 350 }, { x: 500, y: 360 }, { x: 910, y: 250 }, { x: 910, y: 440 },
     { x: 410, y: 270 }, { x: 410, y: 460 }, { x: 740, y: 290 }, { x: 1100, y: 380 },
     { x: 590, y: 300 }, { x: 210, y: 390 }, { x: 740, y: 410 }, { x: 590, y: 420 },
-    { x: 312, y: 362, scene: true, sceneType: 'bokchoy', name: '菜问塔' },
-    { x: 1000, y: 345, scene: true, sceneType: 'cabbage', name: '卷心菜投手塔' }
+    { x: 1000, y: 345, scene: true, sceneType: 'bokchoy', name: '菜问塔' },
+    { x: 312, y: 362, scene: true, sceneType: 'cabbage', name: '卷心菜投手塔' }
   ];
 
   const FARM_MAP_META = {
@@ -511,9 +511,9 @@
       id: 'cabbage', name: '卷心菜投手塔', role: '场景塔 · 远程炮塔', accent: '#8a5bb5', sceneTower: true,
       tagline: '紫色田棚下，卷心菜投手把整颗卷心菜抛向尸潮。',
       base: {
-        name: '卷心菜投手塔', cost: 0, range: 200, interval: 1.5, damage: 40, splash: 60,
+        name: '卷心菜投手塔', cost: 0, range: 200, interval: 2.0, damage: 40, splash: 60,
         projectile: 'cabbage',
-        desc: '以整颗卷心菜轰击尸群的远程场景塔。卷心菜落地时对范围内敌人造成溅射伤害；不能建造或铲除，只能升级。'
+        desc: '以整颗卷心菜轰击尸群的远程场景塔，每 2 秒抛射一次。卷心菜落地时对范围内敌人造成溅射伤害；不能建造或铲除，只能升级。'
       },
       branches: [
         {
@@ -523,13 +523,13 @@
               name: '卷心菜投手塔 · 二阶', cost: 200,
               desc: '卷心菜更沉更远，爆炸范围随之扩大。',
               gains: '伤害 40 → 65 · 射程 200 → 225 · 爆炸范围 60 → 70',
-              stats: { range: 225, interval: 1.5, damage: 65, splash: 70, projectile: 'cabbage' }
+              stats: { range: 225, interval: 2.0, damage: 65, splash: 70, projectile: 'cabbage' }
             },
             {
               name: '卷心菜投手塔 · 三阶', cost: 300,
-              desc: '每次攻击有 20% 概率抛出一颗 1.5 倍大的金边卷心菜：造成 100 点伤害，并将命中的僵尸眩晕 1 秒。',
-              gains: '伤害 65 → 90 · 射程 225 → 250 · 爆炸范围 70 → 80 · 20% 巨型卷心菜 100 伤害 + 眩晕 1 秒',
-              stats: { range: 250, interval: 1.5, damage: 90, splash: 80, projectile: 'cabbage', bigChance: 0.2, bigDamage: 100, bigStun: 1.0, bigSplashMul: 1.5, bigScale: 1.5 }
+              desc: '每次攻击有 20% 概率抛出一颗 1.5 倍大的金边卷心菜：造成 100 点伤害，并让范围内的僵尸眩晕 0.5 秒。',
+              gains: '伤害 65 → 90 · 射程 225 → 250 · 爆炸范围 70 → 80 · 20% 巨型卷心菜 100 伤害 + 范围眩晕 0.5 秒',
+              stats: { range: 250, interval: 2.0, damage: 90, splash: 80, projectile: 'cabbage', bigChance: 0.2, bigDamage: 100, bigStun: 0.5, bigSplashMul: 1.5, bigScale: 1.5 }
             }
           ]
         }
@@ -570,37 +570,37 @@
 
   const ENEMIES = {
     basic: {
-      id: 'basic', name: '普通僵尸', hp: 62, speed: 52, armor: 0, gold: 6,
+      id: 'basic', name: '普通僵尸', hp: 80, speed: 52, armor: 0, gold: 6,
       leak: 1, melee: { damage: 8, interval: 1.0 }, top: 57, scale: 0.6,
       desc: '摇摇晃晃的基础僵尸，数量多但并不可怕。'
     },
     cone: {
-      id: 'cone', name: '路障僵尸', hp: 128, speed: 50, armor: 1, gold: 9,
+      id: 'cone', name: '路障僵尸', hp: 150, speed: 50, armor: 1, gold: 9,
       leak: 2, melee: { damage: 10, interval: 1.0 }, top: 75, scale: 0.612,
       desc: '顶着路障护头，生命值更高，需要更多火力。'
     },
     runner: {
-      id: 'runner', name: '疾跑僵尸', hp: 82, speed: 92, armor: 0, gold: 8,
+      id: 'runner', name: '疾跑僵尸', hp: 100, speed: 92, armor: 0, gold: 8,
       leak: 2, melee: { damage: 9, interval: 0.8 }, top: 58, scale: 0.576,
       desc: '跑得飞快，尽早用寒冰或藤蔓拖住它。'
     },
     bucket: {
-      id: 'bucket', name: '铁桶僵尸', hp: 265, speed: 42, armor: 3, gold: 14,
+      id: 'bucket', name: '铁桶僵尸', hp: 300, speed: 42, armor: 3, gold: 14,
       leak: 3, melee: { damage: 14, interval: 1.05 }, top: 78, scale: 0.648,
       desc: '铁桶能抵挡物理伤害。用火焰灼烧、高单伤或控制对付它。'
     },
     balloon: {
-      id: 'balloon', name: '气球僵尸', hp: 88, speed: 68, armor: 0, gold: 10,
+      id: 'balloon', name: '气球僵尸', hp: 100, speed: 68, armor: 0, gold: 10,
       leak: 2, melee: null, top: 100, scale: 0.6, air: true, popAt: 0.5,
       desc: '气球会飞过卫兵和藤蔓；打掉一半生命后气球破裂，落地后可被拦截。'
     },
     allstar: {
-      id: 'allstar', name: '橄榄球僵尸', hp: 430, speed: 84, armor: 3, gold: 20,
+      id: 'allstar', name: '橄榄球僵尸', hp: 500, speed: 84, armor: 3, gold: 20,
       leak: 4, melee: { damage: 20, interval: 0.9 }, top: 74, scale: 0.684,
       desc: '披着护具的冲撞好手，又快又硬，务必优先集火。'
     },
     imp: {
-      id: 'imp', name: '小鬼僵尸', hp: 52, speed: 96, armor: 0, gold: 3,
+      id: 'imp', name: '小鬼僵尸', hp: 60, speed: 96, armor: 0, gold: 3,
       leak: 1, melee: { damage: 6, interval: 0.8 }, top: 45, scale: 0.468,
       desc: '僵王召唤的小个子，血薄但会趁乱冲向古树。'
     },
@@ -618,14 +618,15 @@
     slimelet: {
       id: 'slimelet', name: '小史莱姆僵尸', hp: 100, speed: 80, armor: 0, gold: 8,
       leak: 1, melee: { damage: 20, interval: 1.0 }, top: 38, scale: 1,
-      desc: '史莱姆僵尸分裂出的小块。生命只有一半，但攻击更痛、跑得更快，漏过扣 1 生命。'
+      deathBlast: { radius: 52, damage: 20, trueDamage: true },
+      desc: '史莱姆僵尸分裂出的小块。生命只有一半，但攻击更痛、跑得更快；死亡时自爆，在 52 px 内对守卫与阿豆造成 20 点真实伤害（无视护甲）。'
     },
     dancer: {
-      id: 'dancer', name: '舞王僵尸', hp: 5200, speed: 22, armor: 0, gold: 120,
+      id: 'dancer', name: '舞王僵尸', hp: 6000, speed: 22, armor: 6, gold: 120,
       leak: 30, melee: { damage: 38, interval: 0.9 }, top: 132, scale: 1, boss: true,
-      danceInterval: 8, dancePause: 1.0, danceSummonCount: 4,
-      summonTypes: ['basic', 'cone', 'runner', 'bucket', 'balloon', 'allstar', 'slime'],
-      desc: '踩着迪斯科节拍的僵王。每走 8 秒就停下 1 秒，随机召来四只僵尸——普通、路障、疾跑、铁桶、气球、橄榄球或史莱姆。'
+      danceInterval: 6, dancePause: 1.0,
+      danceSummons: [{ type: 'allstar', count: 3 }, { type: 'slime', count: 3 }],
+      desc: '踩着迪斯科节拍的僵王，6000 生命、6 护甲。每走 6 秒就停下 1 秒，召来 3 只橄榄球僵尸和 3 只史莱姆僵尸。'
     }
   };
 
@@ -897,7 +898,7 @@
     },
     cherry: {
       id: 'cherry', name: '樱桃轰炸', key: 'E', cooldown: 36,
-      radius: 150, damage: 260, bossMul: 1.25, fuse: 0.5,
+      radius: 150, damage: 200, bossMul: 1.25, fuse: 0.5,
       color: '#ff7655',
       desc: '召唤两颗樱桃炸弹，短暂延迟后造成大范围爆炸伤害，首领也会受到重创。',
       tip: '延迟大范围爆发'

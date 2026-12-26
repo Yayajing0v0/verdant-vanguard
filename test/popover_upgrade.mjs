@@ -33,11 +33,13 @@ try {
         const a=document.getElementById('app').getBoundingClientRect(), k=a.width/1280, p=document.getElementById('popover'), r=p.getBoundingClientRect();
         const cards=Array.from(p.querySelectorAll('[data-opt],.pop-sell,.pop-max')).map(b=>{const q=b.getBoundingClientRect(); return {cls:b.className, txt:b.innerText.replace(/\\s+/g,' ').slice(0,30), w:Math.round(q.width/k), h:Math.round(q.height/k), sw:b.scrollWidth, cw:b.clientWidth};});
         const rect={x:Math.round((r.x-a.x)/k),y:Math.round((r.y-a.y)/k),w:Math.round(r.width/k),h:Math.round(r.height/k)};
+        const sellBtn=p.querySelector('.pop-sell'); const sellCss=sellBtn?getComputedStyle(sellBtn):null; const rgb=sellCss?String(sellCss.backgroundColor).match(/\\d+/g):null;
         return {stage:${JSON.stringify(stage)}, rect, inBounds:rect.x>=0&&rect.y>=64&&rect.x+rect.w<=1280&&rect.y+rect.h<=645,
           cards, detail:(p.querySelector('#pop-detail')||{}).innerText||'',
           footerNote:(p.querySelector('.pop-footer-note')||{}).textContent||'',
           shovel:!!p.querySelector('.pop-sell .pop-sell-icon'),
-          sellButtons:p.querySelectorAll('.pop-sell').length};
+          sellButtons:p.querySelectorAll('.pop-sell').length,
+          sellRgb:rgb?rgb.slice(0,3).map(Number):null};
       })()`);
     }
     rows.push({type, s1: await meas('L1')});
@@ -50,10 +52,12 @@ try {
         if (!row[key]) continue;
         const m = row[key];
         assert.equal(m.inBounds, true, `${type} ${key} should stay inside the stage`);
-        assert.ok(m.rect.w <= 340, `${type} ${key} tower popover should be narrowly compacted (got ${m.rect.w})`);
+        const expectedW = key === 's1' ? 332 : (key === 's2' ? 244 : 228);
+        assert.equal(m.rect.w, expectedW, `${type} ${key} popover width should be ${expectedW}px (got ${m.rect.w})`);
         assert.equal(m.footerNote, '', 'the invested/refund footnote should be gone');
         assert.equal(m.shovel, true, 'the sell button should carry a shovel icon');
         assert.equal(m.sellButtons, 1);
+        assert.ok(m.sellRgb && m.sellRgb[0] > m.sellRgb[1] * 1.5 && m.sellRgb[0] > m.sellRgb[2] * 1.2, `${type} ${key} sell button should be red (got ${m.sellRgb})`);
         assert.ok(m.cards.every(c=>c.sw <= c.cw + 1), `${type} ${key} cards should not clip horizontally`);
       }
     }

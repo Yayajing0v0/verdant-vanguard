@@ -125,7 +125,7 @@ try {
     const moved=t.guards.map((g,i)=>Math.hypot(g.x-before[i].x,g.y-before[i].y));
     const afterTargets=t.guards.map(g=>g.targetId);
     const afterBlockers=es.map(e=>e.blocker);
-    d.tick(6.4);
+    d.tick(9.2);
     const spent=es.map(e=>({dead:e.dead,hp:+e.hp.toFixed(1),x:+e.x.toFixed(1)}));
     return {blockers, afterBlockers, afterTargets, moved, spent, kills:r.kills, aliveGuards:t.guards.filter(g=>!g.dead).length};
   })()`);

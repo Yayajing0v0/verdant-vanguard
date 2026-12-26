@@ -10,6 +10,8 @@
   ["build",3,"pea"], ["up",3,"fire",2], ["up",3,"fire",3],
   ["build",4,"nut"], ["up",4,"iron",2], ["up",4,"iron",3],
   ["build",5,"nut"], ["up",5,"spiky",2], ["up",5,"spiky",3],
-  ["build",9,"sun"], ["up",9,"gold",2], ["up",9,"gold",3],
-  ["build",7,"snow"], ["up",7,"melon",2], ["up",7,"melon",3]
+  ["build",9,"snow"], ["up",9,"melon",2], ["up",9,"melon",3],
+  ["build",7,"snow"], ["up",7,"melon",2], ["up",7,"melon",3],
+  ["up",6,"fire",2], ["up",6,"fire",3],
+  ["up",10,"rapid",2], ["up",10,"rapid",3]
 ]

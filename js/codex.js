@@ -104,14 +104,73 @@
     '</article>';
   }
 
+  function treeSvg(kind) {
+    const attrs = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
+    if (kind === 'split') {
+      return '<svg viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M3 50 H21 M21 24 V76 M21 24 H38 M21 76 H38" ' + attrs + '/>' +
+        '<path d="M33 19 L39 24 L33 29 M33 71 L39 76 L33 81" ' + attrs + '/></svg>';
+    }
+    if (kind === 'pass') {
+      return '<svg viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M3 24 H38 M3 76 H38" ' + attrs + '/>' +
+        '<path d="M33 19 L39 24 L33 29 M33 71 L39 76 L33 81" ' + attrs + '/></svg>';
+    }
+    return '<svg viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M3 50 H34 M29 44 L36 50 L29 56" ' + attrs + '/></svg>';
+  }
+
+  function renderBranchTree(type, rows) {
+    const def = D.TOWERS[type];
+    const base = rows.find(function (t) { return t.tier === 1; });
+    const branches = def.branches.map(function (b) {
+      return {
+        id: b.id,
+        rows: rows.filter(function (t) { return t.branchId === b.id; }).sort(function (a, b2) { return a.tier - b2.tier; })
+      };
+    });
+    let mid = '';
+    let final = '';
+    branches.forEach(function (b, i) {
+      const l2 = b.rows.find(function (t) { return t.tier === 2; });
+      const l3 = b.rows.find(function (t) { return t.tier === 3; });
+      mid += '<div class="tree-node tree-mid-' + i + '" data-branch="' + esc(b.id) + '">' + (l2 ? plantCard(l2) : '') + '</div>';
+      final += '<div class="tree-node tree-final-' + i + '" data-branch="' + esc(b.id) + '">' + (l3 ? plantCard(l3) : '') + '</div>';
+    });
+    return '<div class="plant-tree" data-tree="' + type + '">' +
+      '<div class="tree-node tree-base">' + (base ? plantCard(base) : '') + '</div>' +
+      '<div class="tree-link tree-link-split" aria-hidden="true">' + treeSvg('split') + '</div>' +
+      mid +
+      '<div class="tree-link tree-link-pass" aria-hidden="true">' + treeSvg('pass') + '</div>' +
+      final +
+    '</div>';
+  }
+
+  function renderLinearTree(type, rows) {
+    const sorted = rows.slice().sort(function (a, b) { return a.tier - b.tier; });
+    let out = '';
+    sorted.forEach(function (t, i) {
+      if (i) out += '<div class="tree-link tree-link-line" aria-hidden="true">' + treeSvg('line') + '</div>';
+      out += '<div class="tree-line-node">' + plantCard(t) + '</div>';
+    });
+    return '<div class="plant-line" data-line="' + type + '">' + out + '</div>';
+  }
+
   function renderPlants() {
+    const branchTypes = ['pea', 'snow', 'sun', 'nut'];
     root.innerHTML = TYPE_ORDER.map(function (type) {
       const def = D.TOWERS[type];
       const rows = DATA.towers.filter(function (t) { return t.type === type; });
+      const branching = branchTypes.indexOf(type) >= 0;
+      const layout = branching ? renderBranchTree(type, rows) : renderLinearTree(type, rows);
+      const legend = branching
+        ? '基础 <b>→</b> 二阶 · 两条分支 <b>→</b> 三阶 · 各自终极形态'
+        : '基础 <b>→</b> 二阶 <b>→</b> 三阶';
       return '<section class="plant-group" data-type="' + type + '" aria-labelledby="group-' + type + '">' +
         '<div class="plant-group-head"><h3 id="group-' + type + '">' + esc(TYPE_NAMES[type]) + '</h3>' +
           '<span class="group-role">' + esc(def.role) + '</span><p>' + esc(def.tagline) + '</p></div>' +
-        '<div class="plant-cards">' + rows.map(plantCard).join('') + '</div>' +
+        '<div class="tree-legend">' + legend + '</div>' +
+        layout +
       '</section>';
     }).join('');
 
@@ -205,8 +264,8 @@
     const t = DATA.totals;
     $('economy-card').innerHTML = '<strong>' + esc(t.availableWithoutSunflowerNormal) + ' 金币</strong>' +
       '<p>标准档全部击杀并拿满清波奖励：初始 ' + esc(t.startGoldNormal) + ' + 击杀 ' + esc(t.killGoldAll) + ' + 清波 ' + esc(t.bonusTotal) + '（不含向日葵产金）。</p>' +
-      '<p>晨露小径：' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼。金穗农庄会额外出现史莱姆分裂出的两只小史莱姆，以及舞王每 8 秒召来的四只僵尸。</p>' +
-      (DATA.levels && DATA.levels[1] ? '<p><b>金穗农庄经济：</b>标准档全部击杀并拿满清波奖励（含预计小史莱姆与舞王召唤）约 <b>' + esc(DATA.levels[1].totals.availableWithoutSunflowerNormal) + ' 金币</b>，初始 ' + esc(DATA.levels[1].totals.startGoldNormal) + ' + 击杀 ' + esc(DATA.levels[1].totals.killGoldAll) + ' + 清波 ' + esc(DATA.levels[1].totals.bonusTotal) + '。两座场景塔开局自带，不占初始金币。</p>' : '') +
+      '<p>晨露小径：' + esc(t.countInitial) + ' 只常规僵尸与 ' + esc(t.summonedTotal) + ' 只僵王小鬼。金穗农庄会额外出现史莱姆分裂出的两只小史莱姆；舞王每走 6 秒停下 1 秒，固定召唤 3 只橄榄球僵尸和 3 只史莱姆僵尸，这些史莱姆还会继续分裂。</p>' +
+      (DATA.levels && DATA.levels[1] ? '<p><b>金穗农庄经济：</b>标准档全部击杀并拿满清波奖励（按舞王沿最长路线最多约 10 轮、每轮 3 只橄榄球 + 3 只史莱姆及其分裂小史莱姆估算）约 <b>' + esc(DATA.levels[1].totals.availableWithoutSunflowerNormal) + ' 金币</b>，初始 ' + esc(DATA.levels[1].totals.startGoldNormal) + ' + 击杀 ' + esc(DATA.levels[1].totals.killGoldAll) + ' + 清波 ' + esc(DATA.levels[1].totals.bonusTotal) + '；实际击杀金币会随击杀舞王的时机浮动。两座场景塔开局自带，不占初始金币。</p>' : '') +
       '<p><b>提前叫波：</b>只有第一波开始前有 15 秒准备，之后没有单独准备阶段。当前波的僵尸全部出场后即可叫下一波，不必清完全场。最后一只出场后的 ' + esc(DATA.earlyCall.window) + ' 秒内，每提前 1 秒奖励 ' + esc(DATA.earlyCall.rate) + ' 金币（立即叫波最多 ' + esc(DATA.earlyCall.max) + '）；倒计时结束时仍未叫波，下一波会自动开始且不给奖励。即使当前波已清空，也沿用当前波剩余的奖励窗；未清完的僵尸会留在场上，与下一波叠加。</p>';
   }
 
